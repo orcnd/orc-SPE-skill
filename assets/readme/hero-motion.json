@@ -1,0 +1,166 @@
+{
+  "width": 1200,
+  "fps": 30,
+  "duration": 7.0,
+  "colors": 256,
+  "dither": "none",
+  "clip_to_base_alpha": true,
+  "max_size_mb": 2.0,
+  "reveals": [
+    {
+      "id": "spe-card",
+      "axis": "y",
+      "start": 0.5,
+      "end": 1.3,
+      "exit": {
+        "start": 6.3,
+        "end": 6.95
+      }
+    },
+    {
+      "id": "meter",
+      "axis": "x",
+      "start": 3.3,
+      "end": 4.3,
+      "exit": {
+        "start": 6.3,
+        "end": 6.95
+      }
+    }
+  ],
+  "layers": [
+    {
+      "id": "row-1",
+      "enter": {
+        "start": 1.2,
+        "end": 1.95,
+        "from": [
+          -22,
+          0
+        ]
+      },
+      "exit": {
+        "start": 6.3,
+        "end": 6.95,
+        "to": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "row-2",
+      "enter": {
+        "start": 1.42,
+        "end": 2.17,
+        "from": [
+          -22,
+          0
+        ]
+      },
+      "exit": {
+        "start": 6.3,
+        "end": 6.95,
+        "to": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "row-3",
+      "enter": {
+        "start": 1.64,
+        "end": 2.39,
+        "from": [
+          -22,
+          0
+        ]
+      },
+      "exit": {
+        "start": 6.3,
+        "end": 6.95,
+        "to": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "row-4",
+      "enter": {
+        "start": 1.8599999999999999,
+        "end": 2.61,
+        "from": [
+          -22,
+          0
+        ]
+      },
+      "exit": {
+        "start": 6.3,
+        "end": 6.95,
+        "to": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "row-5",
+      "enter": {
+        "start": 2.08,
+        "end": 2.83,
+        "from": [
+          -22,
+          0
+        ]
+      },
+      "exit": {
+        "start": 6.3,
+        "end": 6.95,
+        "to": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "row-6",
+      "enter": {
+        "start": 2.3,
+        "end": 3.05,
+        "from": [
+          -22,
+          0
+        ]
+      },
+      "exit": {
+        "start": 6.3,
+        "end": 6.95,
+        "to": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "row-7",
+      "enter": {
+        "start": 2.52,
+        "end": 3.27,
+        "from": [
+          -22,
+          0
+        ]
+      },
+      "exit": {
+        "start": 6.3,
+        "end": 6.95,
+        "to": [
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

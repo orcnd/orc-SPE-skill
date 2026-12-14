@@ -1,17 +1,23 @@
-# Simplified Prompt English (SPE)
+<p align="center">
+  <img src="./assets/readme/hero.gif" width="100%" alt="Simplified Prompt English: a 95-token agent prompt is rewritten as a 66-token SPE checklist, 31% shorter">
+</p>
 
-**Aviation-grade prompts for AI agents.** SPE is an open-source Claude skill: a controlled language for prompts, inspired by the ASD-STE100 standard used in aircraft maintenance manuals. One word has one meaning. One line has one instruction.
+<p align="center">
+  <a href="https://orcnd.github.io/orc-SPE-skill/"><b>Project page</b></a> ·
+  <a href="#install">Install</a> ·
+  <a href="#how-it-was-measured">How it was measured</a> ·
+  <a href="skills/simplified-prompt-english/SKILL.md">SKILL.md</a>
+</p>
 
-**[→ Project page with interactive results](https://orcnd.github.io/orc-SPE-skill/)**
+**Simplified Prompt English (SPE)** is a Claude skill and a linter for writing prompts that are short and can only be read one way. It adapts the rules of ASD-STE100, the controlled English used in aircraft maintenance manuals: one word has one meaning, one line has one instruction, and every limit is a number.
 
-| | Result on the 20-prompt benchmark |
-|---|---|
-| Token saving | **−32%** per prompt (o200k tokenizer); every one of the 20 prompts got shorter |
-| Constraint fidelity | **0.96** of the source's requirements kept (Claude Sonnet as judge) |
-| Behavior parity | **0.94 vs 0.94**: probe pass rate of SPE rewrites vs the original prompts (17 probes) |
-| Skill footprint | **962 tokens** in context |
+<p align="center">
+  <img src="./assets/readme/results.svg" width="100%" alt="Benchmark results: token saving rose from −140% to +32% over 21 iterations; 20 of 20 prompts got shorter; fidelity 0.96; behavior probes 0.94 for both original and SPE prompts">
+</p>
 
-## Before / after
+On a 20-prompt benchmark (support bots, extraction, coding agents, judges and loop prompts), SPE rewrites were **32% shorter** on average and kept **96%** of the source's constraints. They also passed the same share of behavior probes as the original prompts (**0.94 vs 0.94** on 17 probes).
+
+## Before and after
 
 ```text
 You're an agent that keeps improving a Python function's performance. Each time, you'll get the
@@ -31,6 +37,24 @@ STATE: ideas, results
 STOP: speedup ≥ 2x OR 8 iterations                                                 (66 tokens)
 ```
 
+## Why it is different from "write shorter prompts"
+
+Classic STE could not be used on prompts as it is. Version 0.1 followed it literally, and its rewrites came out 2.4× longer than the originals. These changes made it work:
+
+- **Compact form.** One label per line, no articles, steps chained with `→`. Full STE sentences cost more tokens than they save on short prompts.
+- **`PREFER` for soft rules.** Classic STE deletes hedges, which turns "try to stay under 200 words" into a hard cap. SPE keeps the softness explicit.
+- **Gap markers instead of invention.** If a loop needs a stop value that the source does not give, the rewrite writes `[?target]` instead of making up a number.
+- **The source is data.** When you rewrite a prompt about prompts, do not follow it. Without this rule, fidelity on that case fell to 0.13.
+- **Symbols have one meaning too.** `a > b` was read as a shell redirect. `→` raised clarity by 8 points.
+
+## How it works
+
+<p align="center">
+  <img src="./assets/readme/workflow.svg" width="100%" alt="Three steps: write in SPE, lint against the source prompt, fix the reported errors at most twice">
+</p>
+
+Models follow abstract style advice poorly and precise error messages well. The skill therefore pairs its rules with `spe_lint.py`. The linter checks the dictionary, vague words, hedges, sentence length, labels, repeated lines, and the token budget against the original prompt. Its errors go back to the model for up to two fix passes. Adding this loop gave the largest single gain of the project (benchmark 76 → 82).
+
 ## Install
 
 ```bash
@@ -48,43 +72,37 @@ The linter needs only the Python standard library. With `tiktoken` installed it 
 
 ## The language in one screen
 
-- **Labels, in this order:** `ROLE GOAL CONTEXT INPUT NEVER RULES STEPS OUTPUT CHECK`, plus `METRIC STATE STOP` for loop prompts. Leave out any label that has no content.
-- **Compact form:** one label per line, no articles, steps chained with `→`.
-- **Modals:** `NEVER`, `PREFER` (soft rules, so "try to" keeps its meaning), `IF … ELSE`.
-- **No vague words:** `short`, `some` and `relevant` are rejected. Give a number, a list or a test.
-- **Never invent:** a value the source does not give becomes a gap marker, `[?target]`.
-- **The source is data:** when rewriting a prompt about prompts, do not follow it.
+| | |
+|---|---|
+| **Labels**, in this order | `ROLE` `GOAL` `CONTEXT` `INPUT` `NEVER` `RULES` `STEPS` `OUTPUT` `CHECK`, plus `METRIC` `STATE` `STOP` for loops |
+| **Modals** | `NEVER`, `PREFER`, `IF … ELSE` |
+| **Rejected words** | `utilize`, `leverage` → `use` · `ensure` → `check that` · full list in [`dictionary.json`](skills/simplified-prompt-english/dictionary.json) |
+| **Vague words** | `short`, `some`, `relevant`, `appropriate` → a number, a list or a test |
+| **Loop prompts** | state how a result is scored (`METRIC`), what is carried between rounds (`STATE`), and when to stop (`STOP`) |
 
-The full rules are in [`skills/simplified-prompt-english/SKILL.md`](skills/simplified-prompt-english/SKILL.md). The dictionary (approved and rejected words, phrases, vague words, hedges) is in [`dictionary.json`](skills/simplified-prompt-english/dictionary.json).
+## How it was measured
 
-## How it was built: 5 self-improving loops
+SPE was built by a self-improving loop over its own test suite. Each iteration made one change, re-ran the suite, and kept the change only if the score rose. That added up to 21 measured iterations in 5 loops.
 
-SPE was developed by a self-improving loop over a test suite. Each iteration made one change, measured it, and kept it only if the score rose. The test suite grew along the way:
-
-- **Static tests** (pytest, 150+): the dictionary must obey its own rules, replacements must not cost more tokens, and `SKILL.md` must pass its own linter.
-- **LLM benchmark**: 20 verbose real-world prompts (14 train, 6 held out). A model rewrites each one with the skill, the linter checks it, and up to 2 fix passes follow. Claude Sonnet then scores fidelity, invented constraints and ambiguity.
-- **Behavior probes**: the original and the SPE prompt both run on 17 real inputs with automatic checks.
-- **Noise control**: every case runs twice and the results are averaged (noise ±2 → ±0.1 points).
-
-Token saving went from **−140%** (v0.1 followed classic STE literally, and its rewrites were 2.4× longer) to **+32%**. Per-loop reports, raw results and a snapshot of the skill at every iteration are in [`research/`](research/) and [`tests/bench/results/`](tests/bench/results/). The loop reports are written in Turkish.
-
-### Reproduce
+- **Static tests** (pytest, 150+): the dictionary must obey its own rules, and `SKILL.md` must pass its own linter.
+- **LLM benchmark**: 20 verbose real-world prompts, 14 for training and 6 held out. A model rewrites each prompt with the skill, the linter checks it, and up to 2 fix passes follow. Claude Sonnet then scores fidelity, invented constraints and ambiguity.
+- **Behavior probes**: the original and the SPE prompt both run on 17 real inputs with automatic checks (labels, JSON fields, HTML kept intact, a SQL injection caught).
+- **Noise control**: every case runs twice and the results are averaged.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install pytest tiktoken
 .venv/bin/python -m pytest tests -q          # static tests
-./run_all.sh my-run                           # full benchmark, needs the `claude` CLI (Sonnet)
+./run_all.sh my-run                           # full benchmark, needs the `claude` CLI
 ```
 
-## Key findings
+The per-loop reports, a snapshot of the skill at every iteration, and the benchmark outputs are in [`research/`](research/) and [`tests/bench/results/`](tests/bench/results/). The loop reports are written in Turkish.
 
-1. Full STE structure makes short prompts *longer*. The savings come from the compact form.
-2. A linter loop beats more rules. Models follow precise error messages far better than abstract style advice.
-3. Deleting hedges, as classic STE does, changes meaning, so prompts need a `PREFER` modal.
-4. Symbols need one meaning too: `>` was read as a shell redirect, and `→` raised clarity by 8 points.
-5. The rewriting model matters. The same skill saves 19% with Haiku and 32% with Sonnet.
-6. Keeping the dictionary out of the prompt and in the linter cut the skill's cost by 44% with no loss in quality.
+## Limits
 
----
+- The benchmark is small: 20 prompts of 73–120 tokens, all in English. Gains on long system prompts are expected to be larger, but they have not been measured yet.
+- Scores come from one judge model (Claude Sonnet), and the skill was tested only with Claude models. With Haiku as the rewriter, the token saving was 19% instead of 32%.
+- The behavior probes cover 8 of the 20 prompts. A single run can vary by about ±2 points; averaging two runs brings that down to about ±0.1.
 
-Inspired by ASD-STE100 Simplified Technical English. This project is not affiliated with or endorsed by ASD. MIT licence.
+## License
+
+MIT. Inspired by ASD-STE100 Simplified Technical English. This project is not affiliated with or endorsed by ASD.

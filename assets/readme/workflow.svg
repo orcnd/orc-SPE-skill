@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="350" viewBox="0 0 1200 350" role="img" aria-labelledby="wt wd">
+  <title id="wt">How SPE works</title>
+  <desc id="wd">Three steps: write the prompt in SPE, lint it against the source prompt, then send the errors back to the model and fix them, at most twice.</desc>
+  <rect width="1200" height="350" rx="28" fill="#070b18"/>
+  <text x="56" y="62" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="30" font-weight="800" fill="#eef2ff" letter-spacing="-1">Rules plus a linter loop</text>
+  <text x="1144" y="62" text-anchor="end" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="18" fill="#8f9ac0">benchmark 76 → 82 after adding the fix loop</text>
+  <path d="M400 194 H428 M772 194 H800" stroke="#8f9ac0" stroke-width="2.5"/>
+  <path d="M422 187 L430 194 L422 201 M794 187 L802 194 L794 201" fill="none" stroke="#8f9ac0" stroke-width="2.5"/>
+  <path d="M972 292 V320 H600 V296" fill="none" stroke="#ffb21e" stroke-width="2" stroke-dasharray="6 5"/>
+  <path d="M593 303 L600 293 L607 303" fill="none" stroke="#ffb21e" stroke-width="2"/>
+  <g><rect x="56" y="96" width="344" height="196" rx="18" fill="#0f1733" stroke="#22305e"/>
+    <rect x="80" y="120" width="46" height="30" rx="8" fill="#c6ff2e"/><text x="103" y="141" text-anchor="middle" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="700" fill="#070b18">01</text>
+    <text x="142" y="143" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#eef2ff">Write in SPE</text>
+    <rect x="80" y="172" width="296" height="96" rx="12" fill="#070b18"/>
+    <text x="96" y="210" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="18"><tspan fill="#c6ff2e">GOAL</tspan><tspan fill="#eef2ff"> · summarize meeting</tspan></text>
+    <text x="96" y="246" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="18"><tspan fill="#c6ff2e">INPUT</tspan><tspan fill="#eef2ff"> · transcript</tspan></text></g><g><rect x="428" y="96" width="344" height="196" rx="18" fill="#0f1733" stroke="#22305e"/>
+    <rect x="452" y="120" width="46" height="30" rx="8" fill="#22e4d4"/><text x="475" y="141" text-anchor="middle" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="700" fill="#070b18">02</text>
+    <text x="514" y="143" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#eef2ff">Lint vs source</text>
+    <rect x="452" y="172" width="296" height="96" rx="12" fill="#070b18"/>
+    <text x="468" y="210" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="18"><tspan fill="#ff5a3c">REPEAT</tspan><tspan fill="#eef2ff"> INPUT = GOAL</tspan></text>
+    <text x="468" y="246" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="18"><tspan fill="#ff5a3c">BUDGET</tspan><tspan fill="#eef2ff"> 96 &gt; 57 tokens</tspan></text></g><g><rect x="800" y="96" width="344" height="196" rx="18" fill="#0f1733" stroke="#22305e"/>
+    <rect x="824" y="120" width="46" height="30" rx="8" fill="#ffb21e"/><text x="847" y="141" text-anchor="middle" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="700" fill="#070b18">03</text>
+    <text x="886" y="143" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#eef2ff">Fix, max 2×</text>
+    <rect x="824" y="172" width="296" height="96" rx="12" fill="#070b18"/>
+    <text x="840" y="210" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="18"><tspan fill="#c6ff2e">GOAL</tspan><tspan fill="#eef2ff"> · summarize meeting</tspan></text>
+    <text x="840" y="246" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="18"><tspan fill="#c6ff2e">errors=0</tspan><tspan fill="#eef2ff"> within budget</tspan></text></g>
+</svg>
