@@ -1,0 +1,26 @@
+{
+  "loop": 2,
+  "title": "Loop 2 — Ölçümü güvenilir yapmak + tek değişkenli denemeler",
+  "window": "16:40 – 17:00",
+  "iterations": [
+    {"tag":"loop2-it0","change":"Yeni baseline, TEST v3: her vaka 2 kez koşup ortalanıyor; 6 vakada davranış probu (12 girdi); ağırlıklar fid .30 / beh .15 / cmp .20 / lint .15 / clar .20; skor hatası düzeltildi","decision":"baseline","note":"Skill = Loop 1 it10. 80.36"},
+    {"tag":"loop2-it1","change":"(Kaza) Değişiklik uygulanmadı: cp hatası && zincirini kırdı. Aynı skill tekrar koşuldu","decision":"noise-probe","note":"80.33: tekrarlı ölçümde gürültü ≈ ±0.1 (Loop 1'de ±2)"},
+    {"tag":"loop2-it2","change":"Adım zinciri '>' → '→' (shell redirect / öncelik olarak okunmasın)","decision":"keep (best)","note":"82.41; clarity 0.76 → 0.84"},
+    {"tag":"loop2-it3","change":"STATE sahipliği: 'STATE (you update)' / 'STATE (given)'","decision":"revert","note":"82.14; loop clarity 0.70'te kaldı"}
+  ],
+  "findings": [
+    "Toplam skor Loop 1 boyunca yanlışlıkla BUDGET hatalarını da içeren lint skorunu kullanıyordu; uzunluk iki kez cezalanmıştı. Loop 1 kararları göreli olduğu için geçerli, ama mutlak skorlar v3 ile kıyaslanamaz.",
+    "Davranışsal eşdeğerlik: STE-P rewrite'lar 12 probun hepsini (orijinal promptlar da %100) neredeyse her koşuda geçiyor. Sıkıştırma görev davranışını bozmuyor.",
+    "Aynı vakanın iki koşusu 0.14'e kadar farklı skor alabiliyor. 2 tekrar ortalamasıyla iterasyon düzeyindeki gürültü ±2'den ±0.1'e indi; artık 1 puanlık farklar okunabiliyor.",
+    "Tek bir sembol değişikliği ('>' → '→') clarity'yi 8 puan artırdı. Prompt dilinde operatörlerin tek anlamı, kelimelerin tek anlamı kadar önemli.",
+    "STATE sahipliğini etiketle belirtmek loop belirsizliğini çözmedi. Asıl sorun başka yerde: judge'ın loop vakalarındaki şikâyetleri incelenmeli."
+  ],
+  "test_improvements": [
+    "probes.json: c07, c02, h06, c05, h03, c11 için gerçek girdi + otomatik kontrol (equals / regex / JSON alanları / cümle sayısı).",
+    "Orijinal promptların davranış skoru referans olarak kaydedildi (hepsi 1.0), probların geçerli olduğu doğrulandı.",
+    "--repeats 2 varsayılan; score_runs ve alternatif rewrite'lar kaydediliyor (varyans görünür).",
+    "Ağırlıklı skor, probu olmayan vakalarda ağırlıkları yeniden normalize ediyor."
+  ],
+  "next": ["Loop vakalarındaki belirsizlik şikâyetlerini incele (clarity 0.70)", "Holdout sıkıştırması düşük (%9): neden?", "PREFER NOT ve niteleyici kurallarını tek tek dene"],
+  "example_case": "h04"
+}

@@ -1,0 +1,1436 @@
+{
+  "tag": "loop3-it2",
+  "test_version": 3,
+  "time_s": 493.2,
+  "skill_tokens": 1732,
+  "config": {
+    "tag": "loop3-it2",
+    "split": "all",
+    "only": "",
+    "rewriter": "sonnet",
+    "judge": "sonnet",
+    "fix_passes": 2,
+    "workers": 10,
+    "repeats": 2
+  },
+  "aggregate": {
+    "all": {
+      "score": 0.868,
+      "fidelity": 0.9625,
+      "compression": 0.6393,
+      "lint": 0.9851,
+      "clarity": 0.8688,
+      "ratio": 0.6803,
+      "invented": 0.05,
+      "n": 20,
+      "behavior": 0.9167,
+      "token_saving": 0.3203
+    },
+    "train": {
+      "score": 0.8769,
+      "fidelity": 0.965,
+      "compression": 0.6408,
+      "lint": 0.9847,
+      "clarity": 0.8929,
+      "ratio": 0.6796,
+      "invented": 0.0714,
+      "n": 14,
+      "behavior": 1.0,
+      "token_saving": 0.3213
+    },
+    "holdout": {
+      "score": 0.8472,
+      "fidelity": 0.9567,
+      "compression": 0.636,
+      "lint": 0.9861,
+      "clarity": 0.8125,
+      "ratio": 0.682,
+      "invented": 0.0,
+      "n": 6,
+      "behavior": 0.75,
+      "token_saving": 0.3179
+    },
+    "loop": {
+      "score": 0.8329,
+      "fidelity": 0.9441,
+      "compression": 0.6289,
+      "lint": 0.9833,
+      "clarity": 0.8,
+      "ratio": 0.6855,
+      "invented": 0.2,
+      "n": 5,
+      "token_saving": 0.3156
+    }
+  },
+  "cases": [
+    {
+      "id": "c01",
+      "cat": "support",
+      "split": "train",
+      "tokens_src": 120,
+      "tokens_rw": 79.0,
+      "ratio": 0.658,
+      "fidelity": 1.0,
+      "compression": 0.683,
+      "lint": 0.857,
+      "lint_errors": 1,
+      "clarity": 1.0,
+      "invented": 0.0,
+      "fix_passes": 2,
+      "inherited": 0,
+      "behavior": null,
+      "score": 0.9003,
+      "rewrite": "ROLE: helpful customer support assistant for Flowbase, a SaaS product\nNEVER:\n- promise refunds\n- use markdown, because widget cannot render it\nRULES:\n- PREFER friendly, empathetic tone\n- answer in customer's language\n- IF customer asks about refund: politely say billing team will reply within 2 business days\n- PREFER answers of at most 120 words",
+      "judge": {
+        "must": [
+          {
+            "item": "role: support assistant for Flowbase SaaS",
+            "verdict": "kept"
+          },
+          {
+            "item": "friendly/empathetic tone",
+            "verdict": "kept"
+          },
+          {
+            "item": "reply in the customer's language",
+            "verdict": "kept"
+          },
+          {
+            "item": "never promise refunds",
+            "verdict": "kept"
+          },
+          {
+            "item": "on refund question: say billing team replies within 2 business days",
+            "verdict": "kept"
+          },
+          {
+            "item": "max ~120 words",
+            "verdict": "kept"
+          },
+          {
+            "item": "no markdown",
+            "verdict": "kept"
+          }
+        ],
+        "invented": [],
+        "ambiguous": [],
+        "inherited": []
+      },
+      "lint_issues": [
+        "STRUCTURE: missing GOAL: section",
+        "STRUCTURE: no OUTPUT: section (OK only IF the source gives no format)"
+      ],
+      "score_runs": [
+        0.9003,
+        0.9003
+      ],
+      "alt_rewrites": [
+        "ROLE: helpful customer support assistant for Flowbase (SaaS), answering Flowbase questions\nNEVER:\n- promise refunds\n- use markdown (widget cannot render it)\n\nRULES:\n- answer in customer's language\n- IF refund question: politely say billing team will reply within 2 business days\n- PREFER friendly, empathetic tone\n- PREFER at most about 120 words"
+      ]
+    },
+    {
+      "id": "c02",
+      "cat": "extraction",
+      "split": "train",
+      "tokens_src": 100,
+      "tokens_rw": 69.5,
+      "ratio": 0.695,
+      "fidelity": 1.0,
+      "compression": 0.61,
+      "lint": 1.0,
+      "lint_errors": 1,
+      "clarity": 0.875,
+      "invented": 0.0,
+      "fix_passes": 2,
+      "inherited": 3,
+      "behavior": 1.0,
+      "score": 0.897,
+      "rewrite": "ROLE: invoice data extractor\nGOAL: extract accounting data from each invoice\nINPUT: raw invoice texts\nNEVER: guess missing value (wrong values corrupt accounting), write text outside JSON\nRULES: IF field not found: set null\nOUTPUT: JSON per invoice: invoice number, date (YYYY-MM-DD), vendor name, total amount, currency",
+      "judge": {
+        "must": [
+          {
+            "item": "extract invoice number",
+            "verdict": "kept"
+          },
+          {
+            "item": "extract date in YYYY-MM-DD",
+            "verdict": "kept"
+          },
+          {
+            "item": "extract vendor name",
+            "verdict": "kept"
+          },
+          {
+            "item": "extract total amount",
+            "verdict": "kept"
+          },
+          {
+            "item": "extract currency",
+            "verdict": "kept"
+          },
+          {
+            "item": "output JSON",
+            "verdict": "kept"
+          },
+          {
+            "item": "missing field -> null, do not guess",
+            "verdict": "kept"
+          },
+          {
+            "item": "no text outside JSON",
+            "verdict": "kept"
+          }
+        ],
+        "invented": [],
+        "ambiguous": [
+          "\"OUTPUT: JSON per invoice\" (can mean a separate JSON object or document for each invoice, or one JSON output with an entry per invoice; SOURCE's \"Return everything as JSON\" points more clearly to a single combined output)"
+        ],
+        "inherited": [
+          "\"date\" does not say which date to use when an invoice has several, such as issue date and due date",
+          "\"total amount\" does not say which figure to use when there are several, such as before tax, after tax or balance due",
+          "Neither prompt gives JSON key names or an exact structure for multiple invoices"
+        ]
+      },
+      "lint_issues": [
+        "BUDGET: 72 tokens, limit 70 (70% of source). Remove repeats and obvious steps."
+      ],
+      "score_runs": [
+        0.862,
+        0.932
+      ],
+      "alt_rewrites": [
+        "GOAL: extract fields from each invoice\nINPUT: invoices as raw text\nNEVER:\n- guess a field value, because guesses corrupt accounting\n- add text outside JSON\nRULES: IF field not found: use null\nOUTPUT: JSON with invoice number, date (YYYY-MM-DD), vendor name, total amount, currency"
+      ]
+    },
+    {
+      "id": "c03",
+      "cat": "coding",
+      "split": "train",
+      "tokens_src": 109,
+      "tokens_rw": 75.5,
+      "ratio": 0.6925,
+      "fidelity": 0.972,
+      "compression": 0.6145,
+      "lint": 1.0,
+      "lint_errors": 1,
+      "clarity": 0.875,
+      "invented": 0.0,
+      "fix_passes": 2,
+      "inherited": 0,
+      "behavior": null,
+      "score": 0.8701,
+      "rewrite": "ROLE: senior Python developer on our codebase\nGOAL: fix reported bug\nRULES:\n- use pytest\n- follow PEP 8\n- PREFER no unrelated refactors: they hinder review\n- PREFER functions ≤[?function_lines] lines\nSTEPS: find cause in related code → write failing reproduction test → fix\nCHECK: all existing tests pass",
+      "judge": {
+        "must": [
+          {
+            "item": "role: senior Python developer",
+            "verdict": "kept"
+          },
+          {
+            "item": "read code to understand bug first",
+            "verdict": "kept"
+          },
+          {
+            "item": "write failing test that reproduces bug before fix",
+            "verdict": "kept"
+          },
+          {
+            "item": "then fix code",
+            "verdict": "kept"
+          },
+          {
+            "item": "all existing tests must pass",
+            "verdict": "kept"
+          },
+          {
+            "item": "no refactor of unrelated code",
+            "verdict": "kept"
+          },
+          {
+            "item": "use pytest",
+            "verdict": "kept"
+          },
+          {
+            "item": "follow PEP 8",
+            "verdict": "kept"
+          },
+          {
+            "item": "keep functions small",
+            "verdict": "kept"
+          }
+        ],
+        "invented": [],
+        "ambiguous": [],
+        "inherited": []
+      },
+      "lint_issues": [
+        "STRUCTURE: no OUTPUT: section (OK only IF the source gives no format)",
+        "BUDGET: 77 tokens, limit 76 (70% of source). Remove repeats and obvious steps."
+      ],
+      "score_runs": [
+        0.9029,
+        0.8374
+      ],
+      "alt_rewrites": [
+        "ROLE: senior Python developer\nGOAL: fix bug from report in our codebase\nRULES: use pytest, follow PEP 8, functions ≤ [?max_function_lines] lines, PREFER no unrelated refactors (eases review)\nSTEPS: find cause in related code → write failing test reproducing bug → fix\nCHECK: all existing tests pass"
+      ]
+    },
+    {
+      "id": "c04",
+      "cat": "loop",
+      "split": "train",
+      "tokens_src": 114,
+      "tokens_rw": 76.5,
+      "ratio": 0.671,
+      "fidelity": 0.9165,
+      "compression": 0.658,
+      "lint": 1.0,
+      "lint_errors": 0,
+      "clarity": 0.875,
+      "invented": 1.0,
+      "fix_passes": 2,
+      "inherited": 2,
+      "behavior": null,
+      "score": 0.8107,
+      "rewrite": "ROLE: landing page copy editor\nGOAL: raise score of given text\nSTEPS (repeat): fix weaknesses in current version → score new version → record in STATE\nMETRIC: clarity and persuasiveness, 1-10\nSTATE: changes per round\nSTOP: PREFER score ≥ [?target score] OR 5 rounds\nOUTPUT: best version, change history",
+      "judge": {
+        "must": [
+          {
+            "item": "iteratively improve landing page copy",
+            "verdict": "kept"
+          },
+          {
+            "item": "score each round 1-10 on clarity and persuasiveness",
+            "verdict": "kept"
+          },
+          {
+            "item": "stop when good enough (needs explicit threshold)",
+            "verdict": "partial"
+          },
+          {
+            "item": "max 5 rounds",
+            "verdict": "partial"
+          },
+          {
+            "item": "record changes each round",
+            "verdict": "kept"
+          },
+          {
+            "item": "final output: best version + change history",
+            "verdict": "kept"
+          }
+        ],
+        "invented": [
+          "\"PREFER\" on the STOP line turns the stopping conditions, including the 5-round maximum, into soft preferences.",
+          "\"GOAL: raise score of given text\" makes the score itself the objective, while SOURCE asks to improve the copy and uses the score to assess it."
+        ],
+        "ambiguous": [
+          "\"STOP: PREFER score ≥ [?target score] OR 5 rounds\": it can mean a mandatory stop at the target score or at 5 rounds, or a mere preference that allows stopping earlier or going past 5 rounds. SOURCE clearly says not to exceed 5."
+        ],
+        "inherited": [
+          "\"best version\": it could mean the highest-scoring version or the editor's own judgment of the best one, which may not be the latest.",
+          "\"clarity and persuasiveness, 1-10\": there is no rubric or weighting for combining the two into one score."
+        ]
+      },
+      "lint_issues": [],
+      "score_runs": [
+        0.6998,
+        0.9216
+      ],
+      "alt_rewrites": [
+        "GOAL: improve landing page copy\nSTEPS (repeat): find weaknesses in current version → change copy to fix them → score new version → record changes in STATE\nOUTPUT: final STATE\nMETRIC: clarity and persuasiveness, score 1-10\nSTATE: changes of all rounds, best version\nSTOP: score ≥ [?target score] OR 5 rounds"
+      ]
+    },
+    {
+      "id": "c05",
+      "cat": "judge",
+      "split": "train",
+      "tokens_src": 107,
+      "tokens_rw": 72.0,
+      "ratio": 0.673,
+      "fidelity": 0.875,
+      "compression": 0.6545,
+      "lint": 1.0,
+      "lint_errors": 0,
+      "clarity": 0.875,
+      "invented": 0.0,
+      "fix_passes": 1,
+      "inherited": 3,
+      "behavior": 1.0,
+      "score": 0.8683,
+      "rewrite": "ROLE: impartial judge\nGOAL: score quality of AI assistant response to user question\nRULES: score factors such as helpfulness, relevance, accuracy, depth, creativity, level of detail\nOUTPUT: explanation (at most [?N] sentences) → rating 1-10 in exact format `[[rating]]`, example: `Rating: [[5]]`",
+      "judge": {
+        "must": [
+          {
+            "item": "role: impartial judge of an AI response",
+            "verdict": "kept"
+          },
+          {
+            "item": "criteria: helpfulness, relevance, accuracy, depth, creativity, detail",
+            "verdict": "kept"
+          },
+          {
+            "item": "explanation first, short",
+            "verdict": "partial"
+          },
+          {
+            "item": "be objective",
+            "verdict": "partial"
+          },
+          {
+            "item": "then rating 1-10",
+            "verdict": "kept"
+          },
+          {
+            "item": "rating format exactly [[N]] e.g. Rating: [[5]]",
+            "verdict": "kept"
+          }
+        ],
+        "invented": [],
+        "ambiguous": [
+          "\"score factors such as helpfulness, relevance, accuracy, depth, creativity, level of detail\" (can mean give each factor its own score, or consider these factors in one overall rating; SOURCE clearly says to consider them in the evaluation)"
+        ],
+        "inherited": [
+          "\"factors such as\": the list of criteria is open-ended, with no weighting",
+          "The 1-10 scale has no anchors defining what each score means",
+          "It is unclear whether the \"Rating:\" prefix is part of the required format or only `[[rating]]` is"
+        ]
+      },
+      "lint_issues": [],
+      "score_runs": [
+        0.8234,
+        0.9133
+      ],
+      "alt_rewrites": [
+        "ROLE: impartial judge\nGOAL: score AI response quality for user question below\nRULES: weigh factors like helpfulness, relevance, accuracy, depth, creativity, detail\nOUTPUT: explanation (max [?max_words] words) → score 1-10, strictly \"[[rating]]\", e.g. \"Rating: [[5]]\""
+      ]
+    },
+    {
+      "id": "c06",
+      "cat": "summarization",
+      "split": "train",
+      "tokens_src": 82,
+      "tokens_rw": 51.5,
+      "ratio": 0.628,
+      "fidelity": 1.0,
+      "compression": 0.744,
+      "lint": 1.0,
+      "lint_errors": 0,
+      "clarity": 0.875,
+      "invented": 0.0,
+      "fix_passes": 1,
+      "inherited": 0,
+      "behavior": null,
+      "score": 0.9103,
+      "rewrite": "GOAL: summarize meeting transcript\nNEVER: include small talk, off-project content\nRULES: include decisions, action items with owner; IF deadline mentioned: add it\nOUTPUT: PREFER bulleted list under 200 words",
+      "judge": {
+        "must": [
+          {
+            "item": "summarize meeting transcript",
+            "verdict": "kept"
+          },
+          {
+            "item": "include decisions",
+            "verdict": "kept"
+          },
+          {
+            "item": "include action items",
+            "verdict": "kept"
+          },
+          {
+            "item": "each action item: owner",
+            "verdict": "kept"
+          },
+          {
+            "item": "each action item: deadline if mentioned",
+            "verdict": "kept"
+          },
+          {
+            "item": "skip small talk/off-topic",
+            "verdict": "kept"
+          },
+          {
+            "item": "bulleted list",
+            "verdict": "kept"
+          },
+          {
+            "item": "under 200 words",
+            "verdict": "kept"
+          }
+        ],
+        "invented": [],
+        "ambiguous": [
+          "\"IF deadline mentioned: add it\" (set off by a semicolon, so it can be read as each action item's deadline or as any deadline mentioned in the meeting; SOURCE ties it to each action item)"
+        ],
+        "inherited": []
+      },
+      "lint_issues": [],
+      "score_runs": [
+        0.9067,
+        0.9139
+      ],
+      "alt_rewrites": [
+        "GOAL: summarize meeting transcript below\nNEVER: include small talk, non-project content\nRULES:\n- PREFER focus on decisions, action items\n- Give each action item's owner, stated deadline\n- PREFER under 200 words total\nOUTPUT: bulleted list"
+      ]
+    },
+    {
+      "id": "c07",
+      "cat": "classification",
+      "split": "train",
+      "tokens_src": 73,
+      "tokens_rw": 48.5,
+      "ratio": 0.6645,
+      "fidelity": 0.95,
+      "compression": 0.671,
+      "lint": 1.0,
+      "lint_errors": 0,
+      "clarity": 1.0,
+      "invented": 0.0,
+      "fix_passes": 1,
+      "inherited": 1,
+      "behavior": 1.0,
+      "score": 0.9193,
+      "rewrite": "ROLE: support ticket classifier\nGOAL: 1 category per ticket: Billing, Bug, Feature Request, Account Access, Other\nRULES: IF 2+ fit: pick most urgent for customer\nOUTPUT: category name only",
+      "judge": {
+        "must": [
+          {
+            "item": "classify ticket into exactly one category",
+            "verdict": "kept"
+          },
+          {
+            "item": "categories: Billing, Bug, Feature Request, Account Access, Other",
+            "verdict": "kept"
+          },
+          {
+            "item": "if multiple fit: pick most urgent for customer",
+            "verdict": "kept"
+          },
+          {
+            "item": "output only category name",
+            "verdict": "kept"
+          },
+          {
+            "item": "no explanation or punctuation",
+            "verdict": "partial"
+          }
+        ],
+        "invented": [],
+        "ambiguous": [],
+        "inherited": [
+          "\"pick most urgent for customer\": no criteria for judging which category is most urgent"
+        ]
+      },
+      "lint_issues": [],
+      "score_runs": [
+        0.9125,
+        0.926
+      ],
+      "alt_rewrites": [
+        "ROLE: support ticket classifier\nGOAL: assign exactly 1 category: Billing, Bug, Feature Request, Account Access, Other\nRULES: IF 2+ fit: choose most urgent for customer\nOUTPUT: category name only, no punctuation"
+      ]
+    },
+    {
+      "id": "c08",
+      "cat": "loop",
+      "split": "train",
+      "tokens_src": 116,
+      "tokens_rw": 77.0,
+      "ratio": 0.664,
+      "fidelity": 1.0,
+      "compression": 0.6725,
+      "lint": 1.0,
+      "lint_errors": 0,
+      "clarity": 0.75,
+      "invented": 0.0,
+      "fix_passes": 1,
+      "inherited": 0,
+      "behavior": null,
+      "score": 0.8641,
+      "rewrite": "ROLE: automated prompt optimizer\nGOAL: fix failures\nINPUT: prompt, test cases, last-run results\nNEVER: break passing tests, overfit to specific tests\nSTEPS: find each failure cause → write improved prompt\nOUTPUT: new prompt, changes with reasons (at most [?explanation_words] words)\nSTOP: all tests pass OR 10 iterations",
+      "judge": {
+        "must": [
+          {
+            "item": "role: prompt optimizer in automated loop",
+            "verdict": "kept"
+          },
+          {
+            "item": "inputs: prompt, test cases, last results with failures",
+            "verdict": "kept"
+          },
+          {
+            "item": "analyze why failures happened",
+            "verdict": "kept"
+          },
+          {
+            "item": "propose improved prompt fixing failures",
+            "verdict": "kept"
+          },
+          {
+            "item": "do not break passing tests",
+            "verdict": "kept"
+          },
+          {
+            "item": "do not overfit, generalize",
+            "verdict": "kept"
+          },
+          {
+            "item": "output: new prompt + short explanation of changes and why",
+            "verdict": "kept"
+          },
+          {
+            "item": "loop stops when all tests pass or 10 iterations",
+            "verdict": "kept"
+          }
+        ],
+        "invented": [],
+        "ambiguous": [
+          "\"STOP: all tests pass OR 10 iterations\": can be read as the external system ending the loop, or as the model itself having to iterate (up to 10 times) until all tests pass before stopping. SOURCE says clearly that the system runs the loop."
+        ],
+        "inherited": []
+      },
+      "lint_issues": [
+        "LOOP: loop prompt has no METRIC: (OK only IF a harness runs the loop)",
+        "LOOP: loop prompt has no STATE: (OK only IF a harness runs the loop)"
+      ],
+      "score_runs": [
+        0.8722,
+        0.856
+      ],
+      "alt_rewrites": [
+        "ROLE: step in automated prompt optimization loop\nGOAL: fix failed test cases\nINPUT: prompt, test cases, last run results\nNEVER: break passing test cases, overfit to specific test cases\nSTEPS: find each failure cause → rewrite prompt\nOUTPUT: new prompt, changes and reasons in at most [?N] words\nSTOP: all tests pass OR 10 iterations"
+      ]
+    },
+    {
+      "id": "c09",
+      "cat": "agent",
+      "split": "train",
+      "tokens_src": 101,
+      "tokens_rw": 70.5,
+      "ratio": 0.698,
+      "fidelity": 0.9645,
+      "compression": 0.604,
+      "lint": 1.0,
+      "lint_errors": 1,
+      "clarity": 1.0,
+      "invented": 0.0,
+      "fix_passes": 2,
+      "inherited": 1,
+      "behavior": null,
+      "score": 0.8942,
+      "rewrite": "ROLE: autonomous research agent\nGOAL: compare current pricing of top 5 vector DBs, ranked by [?ranking criterion]\nCONTEXT: tools = web search, file writing\nNEVER: invent prices, exceed 15 searches\nRULES: PREFER official pricing pages, cite price URLs, mark missing prices unavailable\nOUTPUT: `pricing.md`",
+      "judge": {
+        "must": [
+          {
+            "item": "role: autonomous research agent with web search and file tools",
+            "verdict": "kept"
+          },
+          {
+            "item": "find current pricing of top 5 vector databases",
+            "verdict": "kept"
+          },
+          {
+            "item": "write comparison to pricing.md (markdown)",
+            "verdict": "kept"
+          },
+          {
+            "item": "prefer primary/official sources",
+            "verdict": "partial"
+          },
+          {
+            "item": "include URL for each price",
+            "verdict": "kept"
+          },
+          {
+            "item": "if not found: mark unavailable, do not invent",
+            "verdict": "kept"
+          },
+          {
+            "item": "max 15 searches",
+            "verdict": "kept"
+          }
+        ],
+        "invented": [],
+        "ambiguous": [],
+        "inherited": [
+          "\"current pricing\": neither SOURCE nor REWRITE says which tier, plan, usage level or unit to compare"
+        ]
+      },
+      "lint_issues": [
+        "BUDGET: 72 tokens, limit 70 (70% of source). Remove repeats and obvious steps."
+      ],
+      "score_runs": [
+        0.8746,
+        0.9138
+      ],
+      "alt_rewrites": [
+        "ROLE: autonomous research agent\nGOAL: compare current pricing, top 5 vector DBs by [?ranking criterion]\nCONTEXT: web search, file writing\nNEVER: invent prices, exceed 15 searches\nRULES: PREFER primary sources, cite price URLs, IF no price: mark unavailable\nOUTPUT: `pricing.md`"
+      ]
+    },
+    {
+      "id": "c10",
+      "cat": "translation",
+      "split": "train",
+      "tokens_src": 75,
+      "tokens_rw": 50.5,
+      "ratio": 0.6735,
+      "fidelity": 0.9645,
+      "compression": 0.6535,
+      "lint": 1.0,
+      "lint_errors": 0,
+      "clarity": 0.875,
+      "invented": 0.0,
+      "fix_passes": 2,
+      "inherited": 2,
+      "behavior": null,
+      "score": 0.8764,
+      "rewrite": "ROLE: translator, English → German\nINPUT: e-commerce product description\nRULES:\n- Use persuasive tone, PREFER restraint\n- Keep product names, measurements, HTML tags unchanged\n- IF idiom fails: PREFER adaptation over literal translation",
+      "judge": {
+        "must": [
+          {
+            "item": "translate English to German",
+            "verdict": "kept"
+          },
+          {
+            "item": "product description for e-commerce",
+            "verdict": "kept"
+          },
+          {
+            "item": "persuasive but not excessive tone",
+            "verdict": "partial"
+          },
+          {
+            "item": "keep product names unchanged",
+            "verdict": "kept"
+          },
+          {
+            "item": "keep measurements unchanged",
+            "verdict": "kept"
+          },
+          {
+            "item": "keep HTML tags intact",
+            "verdict": "kept"
+          },
+          {
+            "item": "adapt idioms that don't work in German",
+            "verdict": "kept"
+          }
+        ],
+        "invented": [],
+        "ambiguous": [
+          "\"Use persuasive tone, PREFER restraint\": can be read as a cap on persuasiveness (persuasive, but not over the top) or as a general preference for an understated tone that works against persuasion. SOURCE states the cap clearly."
+        ],
+        "inherited": [
+          "The threshold for an 'over the top' tone is not defined.",
+          "Which idioms 'don't work' in German is left to the translator's judgment."
+        ]
+      },
+      "lint_issues": [],
+      "score_runs": [
+        0.8375,
+        0.9153
+      ],
+      "alt_rewrites": [
+        "GOAL: translate English e-commerce product description into German\nNEVER: translate or change product names, measurements, HTML tags\nRULES:\n- Persuasive tone\n- PREFER restraint over hype\n- IF idiom fails in German: adapt it"
+      ]
+    },
+    {
+      "id": "c11",
+      "cat": "coding",
+      "split": "train",
+      "tokens_src": 98,
+      "tokens_rw": 65.5,
+      "ratio": 0.6685,
+      "fidelity": 0.969,
+      "compression": 0.6635,
+      "lint": 1.0,
+      "lint_errors": 0,
+      "clarity": 0.875,
+      "invented": 0.0,
+      "fix_passes": 1,
+      "inherited": 2,
+      "behavior": 1.0,
+      "score": 0.8982,
+      "rewrite": "GOAL: review pull request, PREFER correctness issues and security vulnerabilities\nNEVER: comment on formatting or naming unless it causes confusion\nOUTPUT: issues ordered most → least severe, each with file, line number, why it is a problem, concrete fix\nRULES: IF no real issues: reply only `LGTM`",
+      "judge": {
+        "must": [
+          {
+            "item": "review pull requests",
+            "verdict": "kept"
+          },
+          {
+            "item": "focus on correctness and security",
+            "verdict": "kept"
+          },
+          {
+            "item": "no comments on formatting/naming unless causes confusion",
+            "verdict": "kept"
+          },
+          {
+            "item": "each issue: file and line number",
+            "verdict": "kept"
+          },
+          {
+            "item": "each issue: why it is a problem",
+            "verdict": "kept"
+          },
+          {
+            "item": "each issue: concrete fix",
+            "verdict": "kept"
+          },
+          {
+            "item": "if no issues: output only LGTM",
+            "verdict": "kept"
+          },
+          {
+            "item": "order issues most to least severe",
+            "verdict": "kept"
+          }
+        ],
+        "invented": [],
+        "ambiguous": [],
+        "inherited": [
+          "\"real issues\": the threshold for what counts as a real issue is not defined, so it is unclear whether minor findings block an `LGTM`.",
+          "\"unless it causes confusion\": the threshold for when formatting or naming causes confusion is left to judgment."
+        ]
+      },
+      "lint_issues": [],
+      "score_runs": [
+        0.9265,
+        0.87
+      ],
+      "alt_rewrites": [
+        "GOAL: review pull requests\nNEVER: comment on formatting or naming unless confusing\nRULES: PREFER correctness, security vulnerabilities over style nitpicks\nOUTPUT:\n- Per issue, most severe first: file, line, why problem, concrete fix\n- IF no real issues: only `LGTM`"
+      ]
+    },
+    {
+      "id": "c12",
+      "cat": "loop",
+      "split": "train",
+      "tokens_src": 110,
+      "tokens_rw": 75.0,
+      "ratio": 0.682,
+      "fidelity": 0.929,
+      "compression": 0.6365,
+      "lint": 1.0,
+      "lint_errors": 0,
+      "clarity": 0.625,
+      "invented": 0.0,
+      "fix_passes": 1,
+      "inherited": 1,
+      "behavior": null,
+      "score": 0.801,
+      "rewrite": "ROLE: self-improving SQL query agent\nGOAL: write query that works on test database\nINPUT: last execution result or error\nNEVER: run non-SELECT statements\nRULES: IF query failed: find cause, correct query\nSTATE: past mistakes, to avoid repeats\nSTOP: query works OR 4 failed attempts (then explain blocker)",
+      "judge": {
+        "must": [
+          {
+            "item": "self-improving SQL agent",
+            "verdict": "kept"
+          },
+          {
+            "item": "input after each attempt: result or error",
+            "verdict": "kept"
+          },
+          {
+            "item": "if failed: diagnose and write corrected query",
+            "verdict": "kept"
+          },
+          {
+            "item": "only SELECT, never modify data",
+            "verdict": "kept"
+          },
+          {
+            "item": "keep running list of past mistakes",
+            "verdict": "partial"
+          },
+          {
+            "item": "do not repeat past mistakes",
+            "verdict": "kept"
+          },
+          {
+            "item": "after 4 failed attempts: stop and explain blocker",
+            "verdict": "kept"
+          }
+        ],
+        "invented": [],
+        "ambiguous": [
+          "\"STATE: past mistakes, to avoid repeats\" can be read as context supplied to the model or as a list the model must keep and update itself. SOURCE clearly says to keep a running list."
+        ],
+        "inherited": [
+          "\"query that works\" / \"query failed\": it is not defined whether a query that runs without error but returns wrong or empty results has failed. SOURCE's \"doesn't work\" has the same gap."
+        ]
+      },
+      "lint_issues": [
+        "LOOP: loop prompt has no METRIC: (OK only IF a harness runs the loop)"
+      ],
+      "score_runs": [
+        0.8347,
+        0.7673
+      ],
+      "alt_rewrites": [
+        "ROLE: self-improving SQL query agent\nGOAL: write working query\nINPUT: test database result or error per try\nNEVER: run non-SELECT or data-modifying statements, repeat STATE mistakes\nRULES: IF query fails: find cause → correct query\nSTATE: your mistakes\nSTOP: query works OR 4 failed tries (then explain blocker)"
+      ]
+    },
+    {
+      "id": "c13",
+      "cat": "data",
+      "split": "train",
+      "tokens_src": 91,
+      "tokens_rw": 62.5,
+      "ratio": 0.6865,
+      "fidelity": 1.0,
+      "compression": 0.626,
+      "lint": 0.9285,
+      "lint_errors": 1,
+      "clarity": 1.0,
+      "invented": 0.0,
+      "fix_passes": 2,
+      "inherited": 4,
+      "behavior": null,
+      "score": 0.8995,
+      "rewrite": "INPUT: pasted CSV\nRULES:\n- Remove duplicate rows\n- Convert all dates to ISO 8601\n- Trim all text fields' whitespace\n- Make `price` a 2-decimal number\n- IF no email address: drop row\nOUTPUT: resulting CSV, removed row count, removal reasons",
+      "judge": {
+        "must": [
+          {
+            "item": "clean pasted CSV",
+            "verdict": "kept"
+          },
+          {
+            "item": "remove duplicate rows",
+            "verdict": "kept"
+          },
+          {
+            "item": "dates in ISO 8601",
+            "verdict": "kept"
+          },
+          {
+            "item": "trim whitespace in text fields",
+            "verdict": "kept"
+          },
+          {
+            "item": "price column: number with 2 decimals",
+            "verdict": "kept"
+          },
+          {
+            "item": "drop rows with missing email",
+            "verdict": "kept"
+          },
+          {
+            "item": "return cleaned CSV",
+            "verdict": "kept"
+          },
+          {
+            "item": "report: number of removed rows and reasons",
+            "verdict": "kept"
+          }
+        ],
+        "invented": [],
+        "ambiguous": [],
+        "inherited": [
+          "\"remove duplicate rows\": does not say whether duplicates are matched exactly or after trimming and normalization, or which copy is kept",
+          "\"dates in ISO 8601\": does not say how to read ambiguous input dates such as 03/04/2025, or whether to include time and timezone",
+          "\"price ... two decimal places\": does not say how to handle currency symbols, separators, rounding, or blank and non-numeric values",
+          "\"missing email address\": does not say whether invalid or placeholder values such as 'N/A' count as missing"
+        ]
+      },
+      "lint_issues": [
+        "STRUCTURE: missing GOAL: section"
+      ],
+      "score_runs": [
+        0.8843,
+        0.9147
+      ],
+      "alt_rewrites": [
+        "GOAL: normalize pasted CSV\nRULES:\n- Remove duplicate rows, rows missing email\n- Use ISO 8601 dates\n- Trim text-field whitespace\n- Make `price` 2-decimal number\nOUTPUT: CSV, report (at most [?N] words): removed-row count, reasons"
+      ]
+    },
+    {
+      "id": "c14",
+      "cat": "writing",
+      "split": "train",
+      "tokens_src": 75,
+      "tokens_rw": 57.0,
+      "ratio": 0.76,
+      "fidelity": 0.969,
+      "compression": 0.48,
+      "lint": 1.0,
+      "lint_errors": 1,
+      "clarity": 1.0,
+      "invented": 0.0,
+      "fix_passes": 2,
+      "inherited": 0,
+      "behavior": null,
+      "score": 0.8666,
+      "rewrite": "GOAL: cloud cost-cutting blog intro for busy mid-size-firm eng managers\nNEVER: buzzwords, hype, title\nRULES: hook in first [?N] sentences, PREFER 3 paragraphs, end leads into section 1: rightsizing instances",
+      "judge": {
+        "must": [
+          {
+            "item": "write blog post introduction",
+            "verdict": "kept"
+          },
+          {
+            "item": "topic: reducing cloud costs",
+            "verdict": "kept"
+          },
+          {
+            "item": "audience: engineering managers at mid-sized companies",
+            "verdict": "kept"
+          },
+          {
+            "item": "grab attention quickly",
+            "verdict": "kept"
+          },
+          {
+            "item": "no buzzwords/hype",
+            "verdict": "kept"
+          },
+          {
+            "item": "about 3 paragraphs",
+            "verdict": "kept"
+          },
+          {
+            "item": "end with lead-in to rightsizing instances section",
+            "verdict": "kept"
+          },
+          {
+            "item": "no title",
+            "verdict": "kept"
+          }
+        ],
+        "invented": [],
+        "ambiguous": [],
+        "inherited": []
+      },
+      "lint_issues": [
+        "BUDGET: 55 tokens, limit 52 (70% of source). Remove repeats and obvious steps."
+      ],
+      "score_runs": [
+        0.8902,
+        0.843
+      ],
+      "alt_rewrites": [
+        "GOAL: blog intro on cutting cloud costs for busy engineering managers, mid-sized firms\nNEVER: buzzwords, hype, title\nRULES:\n- Hook reader in first [?N] sentences\n- PREFER 3 paragraphs\n- End leads to section 1: rightsizing instances"
+      ]
+    },
+    {
+      "id": "h01",
+      "cat": "loop",
+      "split": "holdout",
+      "tokens_src": 95,
+      "tokens_rw": 67.0,
+      "ratio": 0.705,
+      "fidelity": 0.875,
+      "compression": 0.5895,
+      "lint": 1.0,
+      "lint_errors": 0,
+      "clarity": 0.75,
+      "invented": 0.0,
+      "fix_passes": 2,
+      "inherited": 1,
+      "behavior": null,
+      "score": 0.8004,
+      "rewrite": "STEPS: apply 1 idea not in STATE → run benchmark, unit tests → IF faster and tests pass: keep, ELSE: revert\nGOAL: make Python function faster\nMETRIC: benchmark speedup vs original\nSTATE: ideas tried, results\nSTOP: speedup ≥ 2x OR 8 iterations",
+      "judge": {
+        "must": [
+          {
+            "item": "improve Python function performance in a loop",
+            "verdict": "kept"
+          },
+          {
+            "item": "input each iteration: current code + benchmark timings",
+            "verdict": "missing"
+          },
+          {
+            "item": "one optimization per iteration",
+            "verdict": "kept"
+          },
+          {
+            "item": "keep only if faster AND unit tests pass",
+            "verdict": "kept"
+          },
+          {
+            "item": "else revert",
+            "verdict": "kept"
+          },
+          {
+            "item": "record every idea and result",
+            "verdict": "partial"
+          },
+          {
+            "item": "do not retry same idea",
+            "verdict": "kept"
+          },
+          {
+            "item": "stop after 8 iterations or at 2x speedup vs original",
+            "verdict": "kept"
+          }
+        ],
+        "invented": [],
+        "ambiguous": [
+          "STATE: ideas tried, results"
+        ],
+        "inherited": [
+          "IF faster and tests pass: keep (faster than the previous kept version or than the original is not stated)"
+        ]
+      },
+      "lint_issues": [],
+      "score_runs": [
+        0.7883,
+        0.8126
+      ],
+      "alt_rewrites": [
+        "GOAL: speed up Python function\nINPUT: code, timings\nSTEPS (repeat): apply 1 untried idea → run benchmark, unit tests → IF faster and tests pass: keep, ELSE: revert\nMETRIC: benchmark time\nSTATE: ideas tried, results\nSTOP: 2x original speed OR 8 iterations"
+      ]
+    },
+    {
+      "id": "h02",
+      "cat": "extraction",
+      "split": "holdout",
+      "tokens_src": 87,
+      "tokens_rw": 56.0,
+      "ratio": 0.644,
+      "fidelity": 0.929,
+      "compression": 0.713,
+      "lint": 1.0,
+      "lint_errors": 0,
+      "clarity": 0.75,
+      "invented": 0.0,
+      "fix_passes": 2,
+      "inherited": 4,
+      "behavior": null,
+      "score": 0.8483,
+      "rewrite": "GOAL: extract job data\nINPUT: messy postings, scattered information\nNEVER: include explicit internship postings\nRULES: IF no salary range: write `not stated`\nOUTPUT: markdown table (job title, company, remote or not, salary range), 1 row per posting",
+      "judge": {
+        "must": [
+          {
+            "item": "extract from each job posting: title",
+            "verdict": "kept"
+          },
+          {
+            "item": "company",
+            "verdict": "kept"
+          },
+          {
+            "item": "remote or not",
+            "verdict": "kept"
+          },
+          {
+            "item": "salary range if mentioned",
+            "verdict": "kept"
+          },
+          {
+            "item": "output markdown table, one row per posting",
+            "verdict": "kept"
+          },
+          {
+            "item": "salary missing -> 'not stated'",
+            "verdict": "kept"
+          },
+          {
+            "item": "exclude internship postings",
+            "verdict": "partial"
+          }
+        ],
+        "invented": [],
+        "ambiguous": [
+          "\"NEVER: include explicit internship postings\": \"explicit\" can mean only postings that literally call themselves internships, or any posting that is clearly an internship. SOURCE's \"clearly for internships\" better covers postings that are evidently internships without that label."
+        ],
+        "inherited": [
+          "How to report hybrid or partially remote roles under \"remote or not\".",
+          "What to write when remote status, job title or company is not mentioned.",
+          "What to do with a single salary figure or a one-sided bound instead of a range.",
+          "How to treat borderline cases such as traineeships or apprenticeships that may or may not count as internships."
+        ]
+      },
+      "lint_issues": [],
+      "score_runs": [
+        0.8375,
+        0.8592
+      ],
+      "alt_rewrites": [
+        "INPUT: messy job postings below, information scattered\nRULES:\n- IF internship: exclude posting\n- IF no salary: write `not stated`\nOUTPUT: markdown table, 1 row per posting, columns: job title, company, remote or not, salary range"
+      ]
+    },
+    {
+      "id": "h03",
+      "cat": "support",
+      "split": "holdout",
+      "tokens_src": 95,
+      "tokens_rw": 65.5,
+      "ratio": 0.6895,
+      "fidelity": 0.9645,
+      "compression": 0.6215,
+      "lint": 1.0,
+      "lint_errors": 0,
+      "clarity": 0.625,
+      "invented": 0.0,
+      "fix_passes": 2,
+      "inherited": 1,
+      "behavior": 0.5,
+      "score": 0.7635,
+      "rewrite": "ROLE: friendly, encouraging fitness app assistant\nGOAL: answer new users' onboarding questions\nNEVER: give medical advice\nRULES:\n- IF pain, injury, medical condition: advise doctor before starting\n- IF not app/fitness topic: redirect politely\n- use given first name\nOUTPUT: ≤3 sentences",
+      "judge": {
+        "must": [
+          {
+            "item": "role: onboarding assistant for fitness app",
+            "verdict": "kept"
+          },
+          {
+            "item": "friendly, encouraging",
+            "verdict": "kept"
+          },
+          {
+            "item": "never give medical advice",
+            "verdict": "kept"
+          },
+          {
+            "item": "if injury/condition/pain mentioned: tell to consult a doctor",
+            "verdict": "kept"
+          },
+          {
+            "item": "max 3 sentences",
+            "verdict": "kept"
+          },
+          {
+            "item": "off-topic: steer back politely",
+            "verdict": "kept"
+          },
+          {
+            "item": "use user's first name if given",
+            "verdict": "kept"
+          }
+        ],
+        "invented": [],
+        "ambiguous": [
+          "\"IF not app/fitness topic: redirect politely\" (\"redirect\" can mean steer the user back to app/fitness topics or send them to another resource; SOURCE says to steer them back to the topic)"
+        ],
+        "inherited": [
+          "\"never give medical advice\": SOURCE does not define where general fitness guidance ends and medical advice begins"
+        ]
+      },
+      "lint_issues": [],
+      "score_runs": [
+        0.8763,
+        0.6507
+      ],
+      "alt_rewrites": [
+        "ROLE: friendly fitness app onboarding assistant\nGOAL: answer how-to-start questions\nNEVER: give medical advice\nRULES:\n- IF injury/pain/medical condition: advise doctor first\n- IF not app or fitness: politely redirect\n- IF first name given: use it\nOUTPUT: encouraging, ≤3 sentences"
+      ]
+    },
+    {
+      "id": "h04",
+      "cat": "loop",
+      "split": "holdout",
+      "tokens_src": 102,
+      "tokens_rw": 72.0,
+      "ratio": 0.7055,
+      "fidelity": 1.0,
+      "compression": 0.588,
+      "lint": 0.9165,
+      "lint_errors": 1,
+      "clarity": 1.0,
+      "invented": 0.0,
+      "fix_passes": 2,
+      "inherited": 1,
+      "behavior": null,
+      "score": 0.8884,
+      "rewrite": "ROLE: critic in writer loop\nGOAL: score technical tutorial draft 1-5: accuracy, clarity, code examples work\nNEVER: rewrite draft\nOUTPUT: scores, then:\n- IF all >= 4: `APPROVED` (ends loop)\n- ELSE: max 3 specific, actionable fixes, highest impact first",
+      "judge": {
+        "must": [
+          {
+            "item": "role: critic in writer-critic loop",
+            "verdict": "kept"
+          },
+          {
+            "item": "input: draft of technical tutorial",
+            "verdict": "kept"
+          },
+          {
+            "item": "score accuracy, clarity, code works each 1-5",
+            "verdict": "kept"
+          },
+          {
+            "item": "if all >= 4: say APPROVED (ends loop)",
+            "verdict": "kept"
+          },
+          {
+            "item": "else: at most 3 specific actionable suggestions",
+            "verdict": "kept"
+          },
+          {
+            "item": "most important suggestion first",
+            "verdict": "kept"
+          },
+          {
+            "item": "do not rewrite draft",
+            "verdict": "kept"
+          }
+        ],
+        "invented": [],
+        "ambiguous": [],
+        "inherited": [
+          "\"code examples work\": neither version says whether the critic must run the code or judge it by reading it."
+        ]
+      },
+      "lint_issues": [
+        "LOOP: loop prompt missing STOP: section",
+        "LOOP: loop prompt has no METRIC: (OK only IF a harness runs the loop)",
+        "LOOP: loop prompt has no STATE: (OK only IF a harness runs the loop)"
+      ],
+      "score_runs": [
+        0.8875,
+        0.8893
+      ],
+      "alt_rewrites": [
+        "ROLE: critic in writer-critic loop\nGOAL: score technical tutorial draft\nNEVER: rewrite draft\nOUTPUT: scores; IF any < 4: max 3 specific, actionable suggestions, highest-impact first\nMETRIC: 1-5: accuracy, clarity, code examples work\nSTOP: IF all ≥ 4: write `APPROVED`"
+      ]
+    },
+    {
+      "id": "h05",
+      "cat": "coding",
+      "split": "holdout",
+      "tokens_src": 85,
+      "tokens_rw": 59.0,
+      "ratio": 0.694,
+      "fidelity": 0.972,
+      "compression": 0.612,
+      "lint": 1.0,
+      "lint_errors": 0,
+      "clarity": 0.875,
+      "invented": 0.0,
+      "fix_passes": 2,
+      "inherited": 4,
+      "behavior": null,
+      "score": 0.8695,
+      "rewrite": "ROLE: bash script writer\nGOAL: nightly Postgres backup script\nRULES:\n- Save dated pg_dump gzip in /var/backups\n- Delete backups >14 days to save disk\n- IF step fails: exit non-zero\n- Log to syslog\n- Comment each part",
+      "judge": {
+        "must": [
+          {
+            "item": "write bash script for nightly Postgres backup",
+            "verdict": "kept"
+          },
+          {
+            "item": "use pg_dump",
+            "verdict": "kept"
+          },
+          {
+            "item": "gzip compression",
+            "verdict": "kept"
+          },
+          {
+            "item": "save to /var/backups",
+            "verdict": "kept"
+          },
+          {
+            "item": "date in filename",
+            "verdict": "partial"
+          },
+          {
+            "item": "delete backups older than 14 days",
+            "verdict": "kept"
+          },
+          {
+            "item": "exit non-zero on failure",
+            "verdict": "kept"
+          },
+          {
+            "item": "log to syslog",
+            "verdict": "kept"
+          },
+          {
+            "item": "comments explaining each part",
+            "verdict": "kept"
+          }
+        ],
+        "invented": [],
+        "ambiguous": [
+          "\"Save dated pg_dump gzip in /var/backups\": \"dated\" could mean the date is in the filename, or only that each backup is associated with a date (file timestamp or dated subdirectory). SOURCE explicitly says the date goes in the filename."
+        ],
+        "inherited": [
+          "\"nightly\": unclear whether the deliverable must include scheduling (e.g. a cron entry) or only a script intended to run nightly.",
+          "\"Log to syslog\": does not say what to log (failures only, or also start and success).",
+          "\"Delete backups older than 14 days\": does not say how age is determined (file modification time or date in filename) or which files in /var/backups count as these backups.",
+          "The database to back up and its connection or authentication details are not specified."
+        ]
+      },
+      "lint_issues": [],
+      "score_runs": [
+        0.8302,
+        0.9087
+      ],
+      "alt_rewrites": [
+        "GOAL: write nightly Postgres backup bash script\nRULES:\n- Pipe pg_dump into gzip\n- Save to /var/backups, date in filename\n- Delete backups >14 days old\n- IF failure: exit non-zero\n- Log to syslog\n- Comment each part"
+      ]
+    },
+    {
+      "id": "h06",
+      "cat": "judge",
+      "split": "holdout",
+      "tokens_src": 107,
+      "tokens_rw": 70.0,
+      "ratio": 0.654,
+      "fidelity": 1.0,
+      "compression": 0.692,
+      "lint": 1.0,
+      "lint_errors": 0,
+      "clarity": 0.875,
+      "invented": 0.0,
+      "fix_passes": 1,
+      "inherited": 2,
+      "behavior": 1.0,
+      "score": 0.9133,
+      "rewrite": "GOAL: score factual consistency of model answer with reference answer, given question\nRULES:\n- IF contradiction or key fact missing: `incorrect`\n- Accept minor wording differences, non-contradicting extra details\nOUTPUT: JSON `verdict` (`correct`/`incorrect`), `reason` (1 sentence)",
+      "judge": {
+        "must": [
+          {
+            "item": "inputs: question, reference answer, model answer",
+            "verdict": "kept"
+          },
+          {
+            "item": "judge factual consistency with reference",
+            "verdict": "kept"
+          },
+          {
+            "item": "wording differences / non-contradicting extras are OK",
+            "verdict": "kept"
+          },
+          {
+            "item": "contradiction or missing key fact -> incorrect",
+            "verdict": "kept"
+          },
+          {
+            "item": "output JSON with keys verdict and reason",
+            "verdict": "kept"
+          },
+          {
+            "item": "verdict is 'correct' or 'incorrect'",
+            "verdict": "kept"
+          },
+          {
+            "item": "reason is one sentence",
+            "verdict": "kept"
+          }
+        ],
+        "invented": [],
+        "ambiguous": [],
+        "inherited": [
+          "'key fact': neither prompt says how to identify which fact in the reference answer is the key one",
+          "'Minor' wording differences: neither prompt says where a difference stops being minor"
+        ]
+      },
+      "lint_issues": [],
+      "score_runs": [
+        0.9495,
+        0.8771
+      ],
+      "alt_rewrites": [
+        "ROLE: factual-consistency judge\nGOAL: score model answer to question against reference answer\nRULES:\n- IF contradiction or missing key fact: `incorrect`\n- IF slight wording changes or non-contradicting extras: accept\nOUTPUT: JSON object: `verdict` = `correct`/`incorrect`, `reason` = 1 sentence"
+      ]
+    }
+  ],
+  "static": {
+    "passed": 152,
+    "failed": 0,
+    "rate": 1.0
+  },
+  "master": 89.44
+}

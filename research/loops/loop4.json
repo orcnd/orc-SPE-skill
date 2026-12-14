@@ -1,0 +1,42 @@
+{
+  "loop": 4,
+  "title": "Loop 4 — Skill'in kendi maliyeti ve davranış testinin güçlendirilmesi",
+  "window": "17:21 – 17:33 + 23:15 – 23:22 (arada kota molası)",
+  "iterations": [
+    {
+      "tag": "loop3-it2",
+      "change": "Başlangıç = Loop 3 en iyisi (SKILL.md + replacement tablosu, 1732 token)",
+      "decision": "baseline",
+      "note": "89.44"
+    },
+    {
+      "tag": "loop4-it1",
+      "change": "Sadece SKILL.md yükleniyor; yasaklı kelime tablosu çıkarıldı, kelime denetimini linter yapıyor",
+      "decision": "keep (maliyet)",
+      "note": "88.91 (-0.5) ama skill 1732 → 962 token (-%44). Lint değişmedi (0.985)"
+    },
+    {
+      "tag": "loop4-it2",
+      "change": "TEST v4: 17 prob / 8 vaka (12/6'dan), yeni not_regex kontrolü, h02 prob hatası düzeltildi. Skill değişmedi",
+      "decision": "baseline (test v4)",
+      "note": "88.86; davranış 0.9375 = orijinaller 0.938"
+    }
+  ],
+  "findings": [
+    "Replacement tablosu kaliteye katkı vermiyor: aynı işi linter + fix döngüsü yapıyor. Skill maliyeti %44 düştü, skor ölçüm hassasiyeti içinde kaldı.",
+    "Master skor skill'in kendi token maliyetini ölçmüyor; bu karar metriğin dışında, kullanıcının 'az token' hedefine göre verildi.",
+    "Holdout davranışındaki 0.75 kalıcı bir hata değil: h03'ün '3 cümle' sınırı aralıklı olarak aşılıyor.",
+    "Yeni prob ilk sürümünde orijinal promptta bile 0 verdi: model hariç tuttuğu ilanı açıklamada anıyordu. Prob yanlış şeyi ölçüyordu. Kural: her yeni prob önce orijinal promptla doğrulanmalı.",
+    "17 probla STE-P davranışı orijinalle eşit: 0.9375 / 0.938. Token %32 azalırken görev davranışı korunuyor."
+  ],
+  "test_improvements": [
+    "Başarısız problar elle yeniden koşuldu: h06 kararlı, h03 aralıklı; prob sayısı artırılmalı.",
+    "Probe sayısı 12 → 17; c10 (HTML/ölçü korunuyor mu), h02 (internship hariç, 'not stated'), c11 SQL injection, h03 konu dışı, c07 +2.",
+    "Probe doğrulama adımı: her prob önce orijinal promptla 2 kez koşuluyor (referans 0.938)."
+  ],
+  "next": [
+    "Loop 5: kalan fidelity fikirleri (niteleyiciler, PREFER NOT) tek tek",
+    "Final birleşik rapor"
+  ],
+  "example_case": "h06"
+}

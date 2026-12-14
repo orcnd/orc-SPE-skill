@@ -1,0 +1,35 @@
+{
+  "loop": 1,
+  "title": "Loop 1 — Sözlük, linter ve test suite'in ilk teması",
+  "window": "12:26 – 12:46",
+  "iterations": [
+    {"tag":"loop1-it0","change":"Baseline: STE-P v0.1 (10 yazım kuralı + etiketli yapı + 160 kelimelik sözlük)","decision":"baseline","note":"Rewrite'lar kaynaktan 2.4x UZUN. Lint ~1.0 ama tasarruf -%140."},
+    {"tag":"loop1-it1","change":"Ekonomi kuralları: her bilgi bir kez, bariz adım yok, STEPS sadece sıra önemliyse. + sözlük çelişkileri düzeltildi (concise→short ama short vague)","decision":"keep","note":"2.4x → 1.47x"},
+    {"tag":"loop1-it2","change":"Linter'a kaynağa göre BUDGET kontrolü (%70) + RULES içinde MUST yazma yasağı","decision":"keep","note":"1.47x → 1.12x; loop vakalarında clarity 0.2'ye düştü"},
+    {"tag":"loop1-it3","change":"Skill: eksik değer için [?name] boşluk işareti. TEST: judge v2 — kaynaktan miras kalan belirsizliği ayrı sayıyor","decision":"keep","note":"Loop clarity 0.2 → 0.8"},
+    {"tag":"loop1-it4","change":"Hedge'ler PREFER'e dönüşür; kaynak = veri (talimat değil); harness-loop adımı modu; linter: loop'ta sadece STOP zorunlu","decision":"keep","note":"c08 rol karışıklığı çözüldü, invented 1.3 → 0.5"},
+    {"tag":"loop1-it5","change":"(Kaza) Sadece linter compact-form desteği — skill değişmedi","decision":"noise-probe","note":"Aynı skill ile 77.2 → 75.4: gürültü ≈ ±2 puan"},
+    {"tag":"loop1-it6","change":"Compact register: satır başına bir etiket, artikel/nokta yok, adım zinciri 'a > b > c', NEVER etiketi; yeni few-shot loop örneği","decision":"keep","note":"İlk kez pozitif tasarruf (%16)"},
+    {"tag":"loop1-it7","change":"Linter: REPEAT dedektörü (içerik-kelime örtüşmesi) error olarak","decision":"revert→warn","note":"76.2: lint cezası arttı, sıkıştırma artmadı"},
+    {"tag":"loop1-it8","change":"REPEAT = uyarı ama fixer'a geri bildirim; fix pass 1 → 2","decision":"keep (best)","note":"81.9 — tasarruf %23, lint 1.0"},
+    {"tag":"loop1-it9","change":"5 değişiklik birden: → ok, ROLE, STATE(you update/given), PREFER NOT, niteleyiciler","decision":"revert","note":"76.4 — hangi değişikliğin zarar verdiği ayrılamadı (süreç hatası)"},
+    {"tag":"loop1-it10","change":"Sadece ROLE etiketi (it8 üzerine)","decision":"keep","note":"80.4 (gürültü içinde), fidelity 0.930 → 0.946"}
+  ],
+  "findings": [
+    "Etiketli STE yapısı ~100 tokenlik promptlarda kaynaktan PAHALI. Token kazancı ancak 'compact register' ile geliyor (satır başına etiket, artikelsiz, zincir adımlar).",
+    "Model soyut ekonomi kurallarına ('tekrar etme') zayıf uyuyor; somut linter geri bildirimi ('X satırı Y'yi tekrarlıyor') + 2 fix pass en büyük kazancı verdi. Skill = kurallar + araç döngüsü.",
+    "Hedge silmek (STE'nin klasik kuralı) anlamı değiştiriyor: 'try to keep under 200' sert sınıra dönüşüyor. Prompt'lar için STE'ye PREFER modalı eklendi.",
+    "Prompt hakkında prompt (optimizer) yeniden yazılırken model kaynağı talimat sanıyor → 'source is data' kuralı şart.",
+    "Loop promptlarında STOP zorunlu kılmak, kaynak belirsizse sayı uydurmaya itiyor → [?target] boşluk işareti.",
+    "Ölçüm gürültüsü ±2 puan; tek koşuyla karar vermek riskli."
+  ],
+  "test_improvements": [
+    "Statik testler sözlüğün kendi kurallarıyla çelişkisini yakaladı (concise→short, short ise vague).",
+    "Placeholder ([N]) içeren yerine-koymalar token testinden muaf: netlik > token.",
+    "Judge v2: sadece rewrite'ın YENİ eklediği belirsizlik cezalanıyor; miras kalan ayrı raporlanıyor; [?x] işaretleri invented sayılmıyor.",
+    "Loop tespiti METRIC/STOP/STATE etiketlerinden de yapılıyor; compact zincir '>' ile cümle bölünüyor; REPEAT unit testi.",
+    "Benchmark lint skoru BUDGET'ı hariç tutuyor (uzunluk zaten compression'da ölçülüyor; çift sayım yok)."
+  ],
+  "next": ["Gürültüyü azalt: her vakayı 2 kez koş, ortalama al (test iyileştirmesi)", "Davranışsal eşdeğerlik testi: orijinal vs STE-P prompt aynı girdide aynı çıktıyı veriyor mu?", "it9'daki fikirleri tek tek dene: → ok, STATE sahipliği, PREFER NOT, niteleyiciler"],
+  "example_case": "c12"
+}

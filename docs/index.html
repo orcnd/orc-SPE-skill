@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simplified Prompt English — aviation-grade prompts for AI agents</title>
+<meta name="description" content="SPE is an open-source Claude skill: a controlled language for prompts, inspired by the ASD-STE100 aviation standard. 32% fewer tokens, same behavior, built for self-improving loops.">
+<meta property="og:title" content="Simplified Prompt English (SPE)">
+<meta property="og:description" content="Aviation-grade prompts. 32% fewer tokens. Same behavior.">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23c6ff2e%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-family=%22monospace%22 font-weight=%22700%22 font-size=%2211%22 text-anchor=%22middle%22 fill=%22%23070b18%22%3ESPE%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b18;--bg2:#0c1226;--panel:#111a36;--line:#1f2a52;--ink:#eef2ff;--mut:#8f9ac0;
+  --lime:#c6ff2e;--coral:#ff5a3c;--cyan:#22e4d4;--amber:#ffb21e;
+  --disp:"Space Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+  --wrap:1180px;--r:14px;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--disp);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 28px}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;z-index:99;background:var(--lime);color:#000;padding:8px 12px;border-radius:8px}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+/* nav */
+nav{position:fixed;inset:0 0 auto;z-index:50;backdrop-filter:blur(14px);background:color-mix(in oklab,var(--bg) 72%,transparent);border-bottom:1px solid #ffffff10}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.mark{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;letter-spacing:-.01em}
+.mark i{width:28px;height:28px;border-radius:8px;background:conic-gradient(from 200deg,var(--lime),var(--cyan),var(--lime));display:grid;place-items:center;font-style:normal;color:#06101a;font:700 12px var(--mono)}
+nav ul{display:flex;gap:26px;list-style:none;margin:0;padding:0;font-size:15px;color:var(--mut)}
+nav ul a{text-decoration:none;background:linear-gradient(var(--lime),var(--lime)) 0 100%/0 2px no-repeat;transition:background-size .25s,color .2s}
+nav ul a:hover{color:var(--ink);background-size:100% 2px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font-weight:700;text-decoration:none;font-size:16px;transition:transform .15s,box-shadow .2s,background .2s;border:0;cursor:pointer;font-family:inherit}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(1px) scale(.98)}
+.btn.pri{background:var(--lime);color:#081000;box-shadow:0 0 0 0 #c6ff2e66}
+.btn.pri:hover{box-shadow:0 10px 40px -8px #c6ff2e99}
+.btn.sec{background:#ffffff0d;color:var(--ink);border:1px solid #ffffff22}
+.btn.sec:hover{background:#ffffff18}
+.btn.sm{padding:9px 16px;font-size:14px}
+/* sections */
+section{position:relative;padding:120px 0}
+.eyebrow{font:600 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+h1,h2,h3{font-family:var(--disp);letter-spacing:-.03em;margin:0}
+h2{font-size:clamp(40px,5.4vw,76px);line-height:.98;margin:14px 0 22px}
+h2 em,h1 em{font-style:normal;color:var(--lime)}
+.lead{font-size:20px;color:var(--mut);max-width:640px}
+/* hero */
+.hero{min-height:100svh;display:flex;align-items:center;padding:110px 0 70px;overflow:hidden}
+.runway{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.runway::before{content:"";position:absolute;left:-50%;right:-50%;bottom:-10%;height:75%;
+  background:
+   repeating-linear-gradient(90deg,#22e4d41f 0 1px,transparent 1px 90px),
+   repeating-linear-gradient(0deg,#22e4d41f 0 1px,transparent 1px 90px);
+  transform:perspective(520px) rotateX(64deg);transform-origin:50% 100%;animation:fly 3.2s linear infinite;
+  mask-image:linear-gradient(to top,#000 30%,transparent 95%)}
+.runway::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(60% 50% at 72% 30%,#c6ff2e22,transparent 70%),
+  radial-gradient(50% 45% at 10% 80%,#22e4d424,transparent 70%),
+  radial-gradient(40% 40% at 95% 95%,#ff5a3c22,transparent 70%)}
+@keyframes fly{to{background-position:0 90px,0 90px}}
+.lights{position:absolute;left:50%;bottom:0;width:2px;height:60%;transform:translateX(-50%) perspective(520px) rotateX(64deg);transform-origin:50% 100%}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;width:100%}
+.hero h1{font-size:clamp(54px,7.6vw,112px);line-height:.9;margin:18px 0 24px}
+.hero h1 span{display:block}
+.hero .lead{font-size:21px}
+.hero .ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
+.facts{display:flex;gap:28px;margin-top:40px;font:500 14px var(--mono);color:var(--mut)}
+.facts b{display:block;font:700 26px var(--disp);color:var(--ink)}
+[data-enter]>*{opacity:0;transform:translateY(18px);animation:enter .8s cubic-bezier(.2,.8,.2,1) forwards}
+[data-enter]>*:nth-child(2){animation-delay:.08s}[data-enter]>*:nth-child(3){animation-delay:.16s}[data-enter]>*:nth-child(4){animation-delay:.24s}[data-enter]>*:nth-child(5){animation-delay:.32s}
+@keyframes enter{to{opacity:1;transform:none}}
+/* compressor */
+.comp{background:linear-gradient(180deg,#121c3c,#0b1228);border:1px solid #2a3770;border-radius:20px;box-shadow:0 40px 120px -40px #000,0 0 0 1px #ffffff08 inset;overflow:hidden;opacity:0;animation:enter .9s .35s forwards;transform:translateY(18px)}
+.comp-h{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #ffffff12;font:600 12px var(--mono);color:var(--mut)}
+.comp-h .dots{display:flex;gap:6px}.comp-h .dots i{width:10px;height:10px;border-radius:50%;background:#2a3770}
+.comp-h .dots i:first-child{background:var(--coral)}.comp-h .dots i:nth-child(2){background:var(--amber)}.comp-h .dots i:nth-child(3){background:var(--lime)}
+.comp-b{padding:22px 22px 8px;font:14px/1.7 var(--mono);min-height:300px;position:relative}
+.comp-b .src w{transition:opacity .4s,color .3s,text-decoration-color .3s;text-decoration:line-through transparent 2px}
+.comp-b .src w.cut{color:var(--coral);text-decoration-color:var(--coral)}
+.comp-b .src w.gone{opacity:.12}
+.comp-b .out{position:absolute;inset:22px 22px 8px;white-space:pre-wrap;color:var(--ink);opacity:0;transition:opacity .5s}
+.comp-b .out .k{color:var(--lime);font-weight:600}.comp-b .out .n{color:var(--coral);font-weight:600}
+.comp-b.show .src{opacity:0;transition:opacity .4s}.comp-b.show .out{opacity:1}
+.meter{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:16px 22px 20px;border-top:1px solid #ffffff12;font:600 13px var(--mono)}
+.meter .bar{height:10px;border-radius:99px;background:#ffffff10;overflow:hidden}
+.meter .bar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--coral),var(--amber));transition:width 1.4s cubic-bezier(.2,.8,.2,1),background .6s}
+.meter .bar.ok i{background:linear-gradient(90deg,var(--cyan),var(--lime))}
+.meter .tok{font:700 22px var(--disp);min-width:110px;text-align:right}
+.meter .tok small{font:500 12px var(--mono);color:var(--mut);display:block}
+/* stats */
+.stats{padding:0;margin-top:-10px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#0e1530,#0a1024)}
+.stat{padding:34px 28px;border-right:1px solid var(--line);position:relative}
+.stat:last-child{border-right:0}
+.stat b{display:block;font:700 clamp(44px,5vw,68px)/1 var(--disp);letter-spacing:-.04em}
+.stat:nth-child(1) b{color:var(--lime)}.stat:nth-child(2) b{color:var(--cyan)}.stat:nth-child(3) b{color:var(--ink)}.stat:nth-child(4) b{color:var(--amber)}
+.stat span{display:block;margin-top:12px;color:var(--mut);font-size:15px}
+.stat::after{content:"";position:absolute;left:28px;right:28px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:currentColor;opacity:.0}
+/* charts */
+.chart-card{background:linear-gradient(180deg,#0f1733,#0a1024);border:1px solid var(--line);border-radius:22px;padding:28px 28px 18px;position:relative}
+.chart-card h3{font-size:22px;margin-bottom:4px}.chart-card p.sub{margin:0 0 14px;color:var(--mut);font-size:15px}
+svg text{font-family:var(--mono)}
+.ax{fill:#6f7aa3;font-size:11px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font:500 13px var(--mono);color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.tip{position:fixed;z-index:80;pointer-events:none;max-width:320px;background:#050814f0;border:1px solid #2f3c78;border-radius:12px;padding:10px 12px;font:13px/1.45 var(--mono);color:var(--ink);opacity:0;transition:opacity .12s;box-shadow:0 20px 50px -10px #000}
+.tip b{color:var(--lime)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.hero .wrap>*,.two>*,.pipe>*,.ba>*,.cards>*,.rules>*{min-width:0}
+.big-num{font:700 clamp(80px,13vw,190px)/.85 var(--disp);letter-spacing:-.06em;background:linear-gradient(90deg,var(--coral),var(--amber) 35%,var(--lime) 70%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:50px;position:relative}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px;transition:transform .2s,border-color .2s}
+.step:hover{transform:translateY(-2px);border-color:#3a4a90}
+.step .no{font:700 13px var(--mono);color:var(--bg);background:var(--lime);border-radius:8px;padding:4px 9px;display:inline-block}
+.step:nth-child(2) .no{background:var(--cyan)}.step:nth-child(3) .no{background:var(--amber)}
+.step h3{font-size:26px;margin:18px 0 10px}.step p{color:var(--mut);margin:0 0 18px}
+.step pre{margin:0;background:#070b18;border:1px solid #ffffff10;border-radius:12px;padding:14px;font:12.5px/1.6 var(--mono);white-space:pre-wrap;color:#cdd5f5}
+.step pre .e{color:var(--coral)}.step pre .g{color:var(--lime)}
+.pulse-line{position:absolute;top:44px;left:12%;right:12%;height:2px;background:linear-gradient(90deg,var(--lime),var(--cyan),var(--amber));opacity:.35;z-index:-1}
+.pulse-line i{position:absolute;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 18px 4px #c6ff2e88;animation:pulse 3s linear infinite}
+@keyframes pulse{from{left:0}to{left:100%}}
+/* language */
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:30px 0}
+.chip{font:600 15px var(--mono);padding:10px 14px;border-radius:10px;background:#ffffff08;border:1px solid #ffffff18;transition:transform .15s,background .2s}
+.chip:hover{transform:translateY(-2px);background:#c6ff2e1a;border-color:#c6ff2e66}
+.chip.loop{border-color:#22e4d455;color:var(--cyan)}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.rule{border-top:2px solid var(--lime);padding-top:16px}
+.rule:nth-child(2){border-color:var(--cyan)}.rule:nth-child(3){border-color:var(--amber)}.rule:nth-child(4){border-color:var(--coral)}.rule:nth-child(5){border-color:var(--cyan)}.rule:nth-child(6){border-color:var(--lime)}
+.rule h3{font-size:21px;margin-bottom:6px}.rule p{color:var(--mut);margin:0;font-size:16px}
+.rule code{font:600 14px var(--mono);color:var(--ink);background:#ffffff10;padding:1px 6px;border-radius:5px}
+/* before/after */
+.ba{display:grid;grid-template-columns:1fr auto 1fr;gap:20px;align-items:stretch;margin-top:26px}
+.ba pre{margin:0;padding:22px;border-radius:18px;font:13.5px/1.7 var(--mono);white-space:pre-wrap;min-height:100%}
+.ba .before{background:#ff5a3c0d;border:1px solid #ff5a3c40;color:#d9c4c0}
+.ba .after{background:#c6ff2e0a;border:1px solid #c6ff2e55;color:var(--ink)}
+.ba .arrow{display:grid;place-items:center;font:700 14px var(--mono);color:var(--lime);text-align:center}
+.ba .arrow b{display:block;font:700 34px var(--disp);color:var(--ink)}
+.tagrow{display:flex;justify-content:space-between;font:600 13px var(--mono);color:var(--mut);margin-bottom:8px}
+/* findings */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-2px);border-color:#3a4a90}
+.card .v{font:700 40px var(--disp);letter-spacing:-.03em}
+.card h3{font-size:19px;margin:8px 0}.card p{color:var(--mut);margin:0;font-size:15.5px}
+/* install */
+.install{background:radial-gradient(70% 90% at 80% 0,#c6ff2e1f,transparent 60%),radial-gradient(60% 80% at 0 100%,#22e4d41c,transparent 60%),var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.term{background:#050812;border:1px solid #2a3770;border-radius:18px;overflow:hidden;margin-top:30px}
+.term .bar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid #ffffff12;font:600 12px var(--mono);color:var(--mut)}
+.term pre{margin:0;padding:22px;font:14.5px/1.8 var(--mono);color:#dfe6ff;overflow:auto}
+.term pre .c{color:#5f6b98}.term pre .p{color:var(--lime)}
+footer{padding:50px 0;color:var(--mut);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media (max-width:980px){
+  .hero .wrap,.two,.pipe,.rules,.cards{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:1fr 1fr}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .ba{grid-template-columns:1fr}.ba .arrow{padding:6px 0}
+  nav ul{display:none}.pulse-line{display:none}section{padding:90px 0}
+}
+@media (max-width:520px){.mark span{display:none}.eyebrow{letter-spacing:.08em}.comp-b{font-size:12.5px}.stat-grid{grid-template-columns:1fr}.stat{border-right:0;border-bottom:1px solid var(--line)}.wrap{padding:0 20px}.hero .ctas .btn{width:100%;justify-content:center}.facts{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}[data-enter]>*,.comp{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><div class="wrap">
+  <a class="mark" href="#top"><i>SPE</i><span>Simplified Prompt English</span></a>
+  <ul><li><a href="#results">Results</a></li><li><a href="#how">How it works</a></li><li><a href="#language">The language</a></li><li><a href="#loops">Loops</a></li></ul>
+  <a class="btn pri sm" href="https://github.com/orcnd/orc-SPE-skill">Get the skill</a>
+</div></nav>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="runway" aria-hidden="true"></div>
+  <div class="wrap">
+    <div data-enter>
+      <div class="eyebrow">Open-source Claude skill · inspired by ASD-STE100</div>
+      <h1><span>Simplified</span><span>Prompt</span><span><em>English.</em></span></h1>
+      <p class="lead">Aircraft maintenance manuals use a controlled language so one sentence can only mean one thing. SPE brings that discipline to prompts. On our 20-prompt benchmark, prompts got 32% shorter with the same task results.</p>
+      <div class="ctas"><a class="btn pri" href="https://github.com/orcnd/orc-SPE-skill">Install the skill →</a><a class="btn sec" href="#results">See the benchmark</a></div>
+      <div class="facts"><div><b data-count="32" data-prefix="−" data-suffix="%">−32%</b>tokens</div><div><b data-count="0.96" data-dec="2">0.96</b>fidelity</div><div><b>21</b>measured iterations</div></div>
+    </div>
+    <div class="comp" aria-label="Animated example: a verbose prompt is compressed into SPE">
+      <div class="comp-h"><div class="dots"><i></i><i></i><i></i></div><span id="compLabel">support-bot.prompt · source</span><span id="compCase">c01</span></div>
+      <div class="comp-b" id="comp"><div class="src" id="compSrc"></div><div class="out" id="compOut"></div></div>
+      <div class="meter"><span>TOKENS</span><div class="bar" id="compBar"><i></i></div><div class="tok"><span id="compTok">0</span><small id="compSub">source</small></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="stats" aria-label="Headline numbers"><div class="wrap"><div class="stat-grid">
+  <div class="stat"><b data-count="32" data-prefix="−" data-suffix="%">−32%</b><span>Tokens per prompt, averaged over 20 real-world prompts (o200k).</span></div>
+  <div class="stat"><b data-count="0.96" data-dec="2">0.96</b><span>Share of the source's constraints kept, judged by Claude Sonnet.</span></div>
+  <div class="stat"><b>0.94 = 0.94</b><span>Behavior probes passed: original prompts vs SPE rewrites.</span></div>
+  <div class="stat"><b data-count="962">962</b><span>Tokens the whole skill costs in context: down 44% from its peak.</span></div>
+</div></div></section>
+
+<section id="results"><div class="wrap">
+  <div class="eyebrow">Results · 5 self-improving loops</div>
+  <h2>From <span style="color:var(--coral)">−140%</span> to <em>+32%</em>.</h2>
+  <p class="lead">Version 0.1 followed the aviation rules to the letter, and its prompts came out 2.4× longer than the originals. Twenty-one measured iterations later, every rewrite is shorter. Hover a bar to see the change behind it.</p>
+  <div class="chart-card" style="margin-top:40px">
+    <h3>Token saving per iteration</h3><p class="sub">Positive = the SPE rewrite is shorter than the source prompt. Bands mark the five loops.</p>
+    <svg id="savingChart" viewBox="0 0 1120 380" width="100%" role="img" aria-label="Bar chart of token saving per iteration, from minus 140 percent to plus 32 percent"></svg>
+    <div class="legend"><span><i style="background:var(--coral)"></i>Longer than source</span><span><i style="background:var(--lime)"></i>Shorter than source</span><span><i style="background:transparent;border:1px dashed #8f9ac0"></i>Change reverted</span></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap two">
+  <div class="chart-card">
+    <h3>Benchmark score journey</h3><p class="sub">Master score = 20% static tests + 80% LLM benchmark. The test suite got harder each loop.</p>
+    <svg id="scoreChart" viewBox="0 0 540 360" width="100%" role="img" aria-label="Line chart of master score from 66.8 to 89.4 across 21 iterations"></svg>
+    <div class="legend"><span><i style="background:var(--lime)"></i>Kept</span><span><i style="background:var(--coral)"></i>Reverted</span></div>
+  </div>
+  <div class="chart-card">
+    <h3>Every prompt got shorter</h3><p class="sub">Tokens per benchmark prompt: source vs SPE rewrite.</p>
+    <svg id="caseChart" viewBox="0 0 540 360" width="100%" role="img" aria-label="Paired bars of source and SPE tokens for 20 prompts"></svg>
+    <div class="legend"><span><i style="background:#3a4680"></i>Source</span><span><i style="background:var(--cyan)"></i>SPE</span></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap two" style="align-items:center">
+  <div>
+    <div class="eyebrow">Behavior parity</div>
+    <h2>Shorter. <em>Not</em> different.</h2>
+    <p class="lead">A shorter prompt is worthless if the model does something else. We ran both versions on 17 real inputs with automatic checks: category labels, JSON fields, HTML kept intact, a SQL injection caught, a doctor referral.</p>
+    <div class="big-num" data-count="0.94" data-dec="2">0.94</div>
+    <p style="color:var(--mut);margin-top:6px">pass rate for the SPE rewrites, the same as the original prompts.</p>
+  </div>
+  <div class="chart-card">
+    <h3>Probe pass rate per prompt</h3><p class="sub">2 runs each, Claude Sonnet.</p>
+    <svg id="behChart" viewBox="0 0 540 330" width="100%" role="img" aria-label="Probe pass rate per prompt, original vs SPE"></svg>
+    <div class="legend"><span><i style="background:#3a4680"></i>Original prompt</span><span><i style="background:var(--lime)"></i>SPE rewrite</span></div>
+  </div>
+</div></section>
+
+<section id="how" style="background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
+  <div class="eyebrow">How it works</div>
+  <h2>Rules alone did not work.<br><em>Rules plus a linter</em> did.</h2>
+  <p class="lead">Models follow abstract advice like "don't repeat yourself" poorly. They follow a precise error message very well. That single change gave the biggest jump of the whole experiment.</p>
+  <div class="pipe">
+    <div class="pulse-line" aria-hidden="true"><i></i></div>
+    <div class="step"><span class="no">01</span><h3>Write in SPE</h3><p>One label per line, one meaning per word, conditions first.</p><pre>ROLE: support assistant, Flowbase SaaS
+NEVER: promise refunds, use markdown
+RULES:
+- reply in customer's language
+- IF refund question: billing team
+  replies within 2 business days
+OUTPUT: PREFER ≤120 words</pre></div>
+    <div class="step"><span class="no">02</span><h3>Lint against the source</h3><p>The linter checks words, length, structure and repeats, and how long the rewrite is compared to the original.</p><pre><span class="e">VAGUE</span>  'short': give a number
+<span class="e">REPEAT</span> 'INPUT: transcript'
+       repeats 'GOAL: summarize…'
+<span class="e">BUDGET</span> 96 tokens, limit 57
+<span class="e">LOOP</span>   missing STOP: section</pre></div>
+    <div class="step"><span class="no">03</span><h3>Fix, at most twice</h3><p>Errors go back to the model as data. Two fix passes took the benchmark from 76 to 82.</p><pre>$ python spe_lint.py out.txt \
+    --source original.txt
+<span class="g">tokens=64 errors=0 score=1.0</span></pre></div>
+  </div>
+</div></section>
+
+<section id="language"><div class="wrap">
+  <div class="eyebrow">The language</div>
+  <h2>A label for every job.</h2>
+  <p class="lead">Fixed labels in a fixed order. Leave out any label that has no content. The last three are only for prompts that run in a loop.</p>
+  <div class="chips">
+    <span class="chip">ROLE</span><span class="chip">GOAL</span><span class="chip">CONTEXT</span><span class="chip">INPUT</span><span class="chip">NEVER</span><span class="chip">RULES</span><span class="chip">STEPS</span><span class="chip">OUTPUT</span><span class="chip">CHECK</span><span class="chip loop">METRIC</span><span class="chip loop">STATE</span><span class="chip loop">STOP</span>
+  </div>
+  <div class="rules">
+    <div class="rule"><h3>One word, one meaning</h3><p>An approved dictionary. <code>utilize</code>, <code>leverage</code> and <code>employ</code> all become <code>use</code>.</p></div>
+    <div class="rule"><h3>Numbers, not adjectives</h3><p><code>short</code>, <code>some</code> and <code>relevant</code> are rejected. Give a number, a list or a test.</p></div>
+    <div class="rule"><h3>PREFER, the soft rule</h3><p>Plain STE deletes hedges. That turned "try to stay under 200 words" into a hard cap, so SPE adds a modal for soft limits.</p></div>
+    <div class="rule"><h3>Never invent, mark the gap</h3><p>A missing value becomes <code>[?target]</code>. The rewriter must not make up a number.</p></div>
+    <div class="rule"><h3>One meaning per symbol, too</h3><p><code>a &gt; b</code> was read as a shell redirect. <code>a → b</code> raised clarity by 8 points.</p></div>
+    <div class="rule"><h3>The source is data</h3><p>When you rewrite a prompt about prompts, do not follow it. Without this rule, fidelity on that case fell to 0.13.</p></div>
+  </div>
+  <div class="ba">
+    <div><div class="tagrow"><span>SOURCE · <span id="exCat"></span></span><span id="exT0"></span></div><pre class="before" id="exSrc"></pre></div>
+    <div class="arrow"><div><b id="exPct"></b>tokens</div></div>
+    <div><div class="tagrow"><span>SPE</span><span id="exT1"></span></div><pre class="after" id="exSpe"></pre></div>
+  </div>
+</div></section>
+
+<section id="loops" style="padding-top:0"><div class="wrap two" style="align-items:center">
+  <div>
+    <div class="eyebrow">Built for self-improving loops</div>
+    <h2>A loop needs a <em>stop</em> it can measure.</h2>
+    <p class="lead">"Keep going until it's good enough" cannot be executed. SPE makes every loop prompt state how a result is scored, what is carried between rounds, and exactly when to stop.</p>
+    <p class="lead" style="margin-top:14px">SPE was built the same way: a self-improving loop with held-out cases, one change per iteration, and a revert when the score did not rise.</p>
+  </div>
+  <div class="term"><div class="bar"><span>coverage-agent.spe</span><span style="color:var(--lime)">94 → 64 tokens</span></div>
+<pre><span class="p">GOAL:</span> raise module unit test coverage
+<span class="p">NEVER:</span> change source code
+<span class="p">STEPS (repeat):</span> lowest-coverage function
+  not in STATE → write [?N] tests
+  → run until pass → add to STATE
+<span class="p">METRIC:</span> line coverage %
+<span class="p">STATE:</span> functions done
+<span class="p">STOP:</span> coverage &gt; 90% OR 10 iterations</pre></div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="eyebrow">What the loops taught us</div>
+  <h2>Six findings.</h2>
+  <div class="cards">
+    <div class="card"><div class="v" style="color:var(--coral)">2.4×</div><h3>Full STE structure is expensive</h3><p>Labeled sentences made short prompts longer. The savings came from a compact form: one label per line, no articles.</p></div>
+    <div class="card"><div class="v" style="color:var(--lime)">+6</div><h3>A linter beats a rule</h3><p>Precise "line X repeats line Y" feedback plus two fix passes gave the biggest single gain.</p></div>
+    <div class="card"><div class="v" style="color:var(--cyan)">19→32%</div><h3>The model matters</h3><p>The same skill saves 19% with Haiku and 32% with Sonnet. Sonnet overdoes it, so SPE now requires a verb and an object in every item.</p></div>
+    <div class="card"><div class="v" style="color:var(--amber)">±0.1</div><h3>Measure twice</h3><p>One run of the same skill varied by ±2 points. Averaging two runs per case brought the noise down to ±0.1.</p></div>
+    <div class="card"><div class="v" style="color:var(--lime)">−44%</div><h3>The dictionary lives in the linter</h3><p>Taking the replacement table out of the prompt made no difference to quality, and the skill costs 770 fewer tokens.</p></div>
+    <div class="card"><div class="v" style="color:var(--coral)">0×</div><h3>Ownership tags did nothing</h3><p>Marking STATE as "you write" or "given" was tried twice, with two models. It gained nothing, so it was reverted both times.</p></div>
+  </div>
+</div></section>
+
+<section class="install" id="install"><div class="wrap">
+  <div class="eyebrow">Install</div>
+  <h2>Ready to <em>use</em>.</h2>
+  <p class="lead">Copy one folder into your Claude skills. The linter is a single Python file. It needs only the standard library, and tiktoken is optional.</p>
+  <div class="term"><div class="bar"><span>terminal</span><button class="btn sec sm" id="copyBtn" type="button">Copy commands</button></div>
+<pre id="cmds"><span class="c"># 1. get the skill</span>
+git clone https://github.com/orcnd/orc-SPE-skill
+cp -R orc-SPE-skill/skills/simplified-prompt-english ~/.claude/skills/
+
+<span class="c"># 2. lint any prompt against its original</span>
+python ~/.claude/skills/simplified-prompt-english/spe_lint.py new.txt --source old.txt
+
+<span class="c"># 3. reproduce the benchmark (needs the claude CLI)</span>
+cd orc-SPE-skill && ./run_all.sh my-run</pre></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>Simplified Prompt English · MIT licence · <a href="https://github.com/orcnd/orc-SPE-skill">github.com/orcnd/orc-SPE-skill</a></span>
+  <span>Inspired by ASD-STE100. Not affiliated with or endorsed by ASD. <a href="https://github.com/orcnd/orc-SPE-skill/tree/main/research">Loop reports</a></span>
+</div></footer>
+<div class="tip" id="tip" role="status"></div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+const D = window.SPE, NS = "http://www.w3.org/2000/svg";
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const C = {lime:"#c6ff2e",coral:"#ff5a3c",cyan:"#22e4d4",amber:"#ffb21e",dim:"#3a4680",grid:"#1c2550",mut:"#6f7aa3"};
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+const tip = document.getElementById("tip");
+const showTip = (e, html) => { tip.innerHTML = html; tip.style.opacity = 1; const x = Math.min(e.clientX + 16, innerWidth - 340); tip.style.left = x + "px"; tip.style.top = (e.clientY + 16) + "px"; };
+const hideTip = () => tip.style.opacity = 0;
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const kept = d => /^(keep|baseline)/.test(d);
+const onView = (node, fn) => { if (RM || !("IntersectionObserver" in window)) return fn(true); const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { fn(false); io.disconnect(); } }), {threshold: .25}); io.observe(node); };
+
+/* count-ups */
+document.querySelectorAll("[data-count]").forEach(n => {
+  const to = +n.dataset.count, dec = +(n.dataset.dec || 0), pre = n.dataset.prefix || "", suf = n.dataset.suffix || "";
+  const fmt = v => pre + v.toFixed(dec) + suf;
+  onView(n, instant => { if (instant) return n.textContent = fmt(to); const t0 = performance.now(), dur = 1400;
+    const tick = t => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); n.textContent = fmt(to * e); if (p < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+});
+
+/* chart 1: diverging saving bars */
+(() => {
+  const svg = document.getElementById("savingChart"), its = D.iterations, W = 1120, H = 380, L = 56, R = 16, T = 36, B = 40;
+  const lo = -150, hi = 50, y = v => T + (hi - v) * (H - T - B) / (hi - lo), bw = (W - L - R) / its.length;
+  for (let v = lo; v <= hi; v += 50) { el("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: v === 0 ? "#5a6699" : C.grid, "stroke-width": v === 0 ? 1.5 : 1}, svg); el("text", {x: L - 10, y: y(v) + 4, "text-anchor": "end", class: "ax"}, svg).textContent = (v > 0 ? "+" : "") + v + "%"; }
+  let prev = null, start = 0;
+  its.forEach((d, i) => { if (d.loop !== prev) { if (prev !== null) band(prev, start, i); prev = d.loop; start = i; } });
+  band(prev, start, its.length);
+  function band(loop, a, b) { if (loop % 2) el("rect", {x: L + a * bw, y: T - 22, width: (b - a) * bw, height: H - T - B + 22, fill: "#ffffff06", rx: 8}, svg, true);
+    el("text", {x: L + (a + b) / 2 * bw, y: T - 8, "text-anchor": "middle", class: "ax", fill: "#8f9ac0"}, svg).textContent = "LOOP " + loop; }
+  const bars = its.map((d, i) => { const v = d.saving, pos = v >= 0, x = L + i * bw + bw * .18, w = bw * .64;
+    const r = el("rect", {x, y: y(0), width: w, height: 0, rx: 4, fill: pos ? C.lime : C.coral, "fill-opacity": kept(d.decision) ? 1 : .18, stroke: kept(d.decision) ? "none" : (pos ? C.lime : C.coral), "stroke-dasharray": "3 3"}, svg);
+    r.style.cursor = "pointer";
+    r.addEventListener("mousemove", e => showTip(e, `<b>${d.tag}</b> · ${d.saving > 0 ? "+" : ""}${d.saving}% tokens<br>${esc(d.change)}<br><span style="color:#8f9ac0">${esc(d.decision)} · ${d.model}</span>`));
+    r.addEventListener("mouseleave", hideTip);
+    return {r, v, pos}; });
+  const lbl = (i, txt, col) => { const d = its[i]; el("text", {x: L + (i + .5) * bw, y: d.saving >= 0 ? y(d.saving) - 10 : y(d.saving) + 20, "text-anchor": "middle", fill: col, "font-size": 15, "font-weight": 700}, svg).textContent = txt; };
+  onView(svg, instant => { bars.forEach((b, i) => { const set = p => { const h = Math.abs(y(b.v * p) - y(0)); b.r.setAttribute("height", h); b.r.setAttribute("y", b.pos ? y(0) - h : y(0)); };
+    if (instant) return set(1); setTimeout(() => { const t0 = performance.now(); const tick = t => { const p = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - p, 3); set(e); if (p < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, i * 55); });
+    setTimeout(() => { lbl(0, "−140%", C.coral); const best = its.reduce((a, d, i) => kept(d.decision) && d.saving > its[a].saving ? i : a, 0); lbl(best, "+" + Math.round(its[best].saving) + "%", C.lime); }, instant ? 0 : 1400); });
+})();
+
+/* chart 2: score journey */
+(() => {
+  const svg = document.getElementById("scoreChart"), its = D.iterations, W = 540, H = 360, L = 40, R = 14, T = 24, B = 30;
+  const lo = 60, hi = 95, x = i => L + i * (W - L - R) / (its.length - 1), y = v => T + (hi - v) * (H - T - B) / (hi - lo);
+  const defs = el("defs", {}, svg), g = el("linearGradient", {id: "ag", x1: 0, x2: 0, y1: 0, y2: 1}, defs);
+  el("stop", {offset: 0, "stop-color": C.lime, "stop-opacity": .35}, g); el("stop", {offset: 1, "stop-color": C.lime, "stop-opacity": 0}, g);
+  for (let v = lo; v <= hi; v += 5) { el("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: C.grid}, svg); el("text", {x: L - 8, y: y(v) + 4, "text-anchor": "end", class: "ax"}, svg).textContent = v; }
+  const sw = its.findIndex(d => d.model === "sonnet");
+  el("line", {x1: x(sw) - 6, x2: x(sw) - 6, y1: T, y2: H - B, stroke: C.cyan, "stroke-dasharray": "4 4", "stroke-opacity": .6}, svg);
+  el("text", {x: x(sw) - 12, y: T + 12, "text-anchor": "end", fill: C.cyan, "font-size": 11}, svg).textContent = "Haiku → Sonnet";
+  const pts = its.map((d, i) => [x(i), y(d.master)]), path = "M" + pts.map(p => p.join(",")).join("L");
+  const area = el("path", {d: path + `L${x(its.length - 1)},${H - B}L${x(0)},${H - B}Z`, fill: "url(#ag)", opacity: 0}, svg);
+  const line = el("path", {d: path, fill: "none", stroke: C.lime, "stroke-width": 2.5, "stroke-linejoin": "round"}, svg);
+  const dots = its.map((d, i) => { const c = el("circle", {cx: pts[i][0], cy: pts[i][1], r: 5.5, fill: kept(d.decision) ? C.lime : C.coral, stroke: "#0a1024", "stroke-width": 2, opacity: 0}, svg);
+    const hit = el("circle", {cx: pts[i][0], cy: pts[i][1], r: 13, fill: "transparent"}, svg); hit.style.cursor = "pointer";
+    hit.addEventListener("mousemove", e => showTip(e, `<b>${d.tag}</b> · score ${d.master}<br>${esc(d.change)}<br><span style="color:#8f9ac0">${esc(d.decision)}</span>`)); hit.addEventListener("mouseleave", hideTip); return c; });
+  const best = its.reduce((a, d, i) => d.master > its[a].master ? i : a, 0);
+  const tag = el("text", {x: pts[best][0], y: pts[best][1] - 14, "text-anchor": "middle", fill: C.ink || "#eef2ff", "font-size": 15, "font-weight": 700, opacity: 0}, svg); tag.textContent = its[best].master;
+  el("text", {x: pts[0][0] + 4, y: pts[0][1] + 22, fill: C.coral, "font-size": 15, "font-weight": 700}, svg).textContent = its[0].master;
+  const len = line.getTotalLength(); line.style.strokeDasharray = len;
+  onView(svg, instant => { if (instant) { line.style.strokeDashoffset = 0; area.setAttribute("opacity", 1); dots.forEach(d => d.setAttribute("opacity", 1)); tag.setAttribute("opacity", 1); return; }
+    line.style.strokeDashoffset = len; line.getBoundingClientRect(); line.style.transition = "stroke-dashoffset 2s cubic-bezier(.4,0,.2,1)"; line.style.strokeDashoffset = 0;
+    area.style.transition = "opacity 1s 1.2s"; area.setAttribute("opacity", 1);
+    dots.forEach((d, i) => { d.style.transition = `opacity .3s ${i * .09}s`; d.setAttribute("opacity", 1); }); tag.style.transition = "opacity .4s 2s"; tag.setAttribute("opacity", 1); });
+})();
+
+/* chart 3: per-case tokens */
+(() => {
+  const svg = document.getElementById("caseChart"), cs = [...D.cases].sort((a, b) => b.t0 - a.t0), W = 540, H = 360, L = 40, R = 10, T = 14, B = 34;
+  const mx = 140, y = v => T + (mx - v) * (H - T - B) / mx, bw = (W - L - R) / cs.length;
+  for (let v = 0; v <= mx; v += 35) { el("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: C.grid}, svg); el("text", {x: L - 8, y: y(v) + 4, "text-anchor": "end", class: "ax"}, svg).textContent = v; }
+  const bars = [];
+  cs.forEach((c, i) => { const x0 = L + i * bw;
+    const a = el("rect", {x: x0 + bw * .12, width: bw * .36, y: y(0), height: 0, rx: 3, fill: C.dim}, svg);
+    const b = el("rect", {x: x0 + bw * .52, width: bw * .36, y: y(0), height: 0, rx: 3, fill: C.cyan}, svg);
+    const hit = el("rect", {x: x0, y: T, width: bw, height: H - T - B, fill: "transparent"}, svg); hit.style.cursor = "pointer";
+    hit.addEventListener("mousemove", e => showTip(e, `<b>${c.id}</b> · ${c.cat}<br>${c.t0} → ${c.t1} tokens (${Math.round((1 - c.t1 / c.t0) * 100)}% shorter)`)); hit.addEventListener("mouseleave", hideTip);
+    el("text", {x: x0 + bw / 2, y: H - B + 16, "text-anchor": "middle", class: "ax", "font-size": 9}, svg).textContent = c.id;
+    bars.push([a, c.t0], [b, c.t1]); });
+  onView(svg, instant => bars.forEach(([r, v], i) => { const set = p => { r.setAttribute("y", y(v * p)); r.setAttribute("height", y(0) - y(v * p)); };
+    if (instant) return set(1); setTimeout(() => { const t0 = performance.now(); const tick = t => { const p = Math.min(1, (t - t0) / 600), e = 1 - Math.pow(1 - p, 3); set(e); if (p < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, i * 25); }));
+})();
+
+/* chart 4: behavior parity */
+(() => {
+  const svg = document.getElementById("behChart"), bs = D.behavior, W = 540, H = 330, L = 50, R = 40, T = 10, B = 10, rh = (H - T - B) / bs.length;
+  const x = v => L + v * (W - L - R);
+  [0, .5, 1].forEach(v => el("line", {x1: x(v), x2: x(v), y1: T, y2: H - B, stroke: C.grid}, svg));
+  const bars = [];
+  bs.forEach((b, i) => { const y0 = T + i * rh;
+    el("text", {x: L - 10, y: y0 + rh / 2 + 4, "text-anchor": "end", class: "ax", "font-size": 12}, svg).textContent = b.id;
+    const o = el("rect", {x: x(0), y: y0 + rh * .14, height: rh * .32, width: 0, rx: 4, fill: C.dim}, svg);
+    const s = el("rect", {x: x(0), y: y0 + rh * .52, height: rh * .32, width: 0, rx: 4, fill: C.lime}, svg);
+    const hit = el("rect", {x: 0, y: y0, width: W, height: rh, fill: "transparent"}, svg);
+    hit.addEventListener("mousemove", e => showTip(e, `<b>${b.id}</b><br>original ${Math.round(b.orig * 100)}% · SPE ${Math.round(b.spe * 100)}%`)); hit.addEventListener("mouseleave", hideTip);
+    bars.push([o, b.orig], [s, b.spe]); });
+  onView(svg, instant => bars.forEach(([r, v], i) => { if (instant) return r.setAttribute("width", x(v) - x(0));
+    r.style.transition = `width .8s cubic-bezier(.2,.8,.2,1) ${i * .05}s`; r.getBoundingClientRect(); r.setAttribute("width", x(v) - x(0)); }));
+})();
+
+/* before / after example */
+(() => {
+  const ex = D.examples.find(e => e.id === "h01") || D.examples[0];
+  document.getElementById("exSrc").textContent = ex.src; document.getElementById("exSpe").textContent = ex.spe;
+  document.getElementById("exCat").textContent = ex.cat + " prompt"; document.getElementById("exT0").textContent = ex.t0 + " tokens";
+  document.getElementById("exT1").textContent = ex.t1 + " tokens · fidelity " + ex.fid.toFixed(2);
+  document.getElementById("exPct").textContent = "−" + Math.round((1 - ex.t1 / ex.t0) * 100) + "%";
+})();
+
+/* hero compressor loop */
+(() => {
+  const exs = D.examples.filter(e => ["c01", "c07"].includes(e.id));
+  const FILL = /^(please|really|very|just|basically|actually|kindly|ideally|fairly|polite|politely|i'd|like|you|to|that|it's|important|make|sure|always|also|try|be|and|the|a|an|of|your|any|somebody|yourself|nothing|else|no|or|go|with|one|seems|seem|for|help|need|i|we|our|so|because|can't|at|about|in|on|is|are|it)$/i;
+  const src = document.getElementById("compSrc"), out = document.getElementById("compOut"), box = document.getElementById("comp"), bar = document.getElementById("compBar"), tok = document.getElementById("compTok"), sub = document.getElementById("compSub"), lab = document.getElementById("compLabel"), cid = document.getElementById("compCase");
+  const color = t => esc(t).replace(/^([A-Z]+(?: \([^)]*\))?:)/gm, '<span class="k">$1</span>').replace(/\b(NEVER|IF|ELSE|PREFER)\b/g, '<span class="n">$1</span>');
+  let k = 0;
+  const run = () => {
+    const ex = exs[k++ % exs.length]; box.classList.remove("show"); bar.classList.remove("ok");
+    cid.textContent = ex.id; lab.textContent = ex.cat + ".prompt · source"; sub.textContent = "source";
+    src.innerHTML = ex.src.split(/(\s+)/).map(w => /\s+/.test(w) ? w : `<w>${esc(w)}</w>`).join(""); out.innerHTML = color(ex.spe);
+    tok.textContent = ex.t0; bar.firstElementChild.style.width = "100%";
+    if (RM) { box.classList.add("show"); tok.textContent = ex.t1; return; }
+    const ws = [...src.querySelectorAll("w")].filter(w => FILL.test(w.textContent.replace(/[.,!?']+$/g, "")));
+    setTimeout(() => ws.forEach((w, i) => setTimeout(() => { w.classList.add("cut"); setTimeout(() => w.classList.add("gone"), 380); }, i * 45)), 1300);
+    const t1 = 1300 + ws.length * 45 + 700;
+    setTimeout(() => { box.classList.add("show"); bar.classList.add("ok"); lab.textContent = ex.cat + ".spe · rewritten"; sub.textContent = "−" + Math.round((1 - ex.t1 / ex.t0) * 100) + "% · SPE";
+      bar.firstElementChild.style.width = (ex.t1 / ex.t0 * 100) + "%"; const s = performance.now();
+      const tick = t => { const p = Math.min(1, (t - s) / 1200); tok.textContent = Math.round(ex.t0 - (ex.t0 - ex.t1) * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, t1);
+    setTimeout(run, t1 + 5200);
+  };
+  run();
+})();
+
+/* copy */
+document.getElementById("copyBtn").addEventListener("click", e => { const t = document.getElementById("cmds").innerText.split("\n").filter(l => l && !l.startsWith("#")).join("\n");
+  navigator.clipboard && navigator.clipboard.writeText(t).then(() => { e.target.textContent = "Copied ✓"; setTimeout(() => e.target.textContent = "Copy commands", 1600); }); });
+})();
+</script>
+</body>
+</html>

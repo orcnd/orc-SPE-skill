@@ -1,0 +1,22 @@
+{
+  "loop": 3,
+  "title": "Loop 3 — Sonnet'e geçiş: sıkıştırma çözüldü, yeni sorun: aşırı sıkıştırma",
+  "window": "17:00 – 17:21",
+  "iterations": [
+    {"tag":"loop3-it0","change":"Kullanıcı isteğiyle rewriter + problar Haiku → Sonnet (judge zaten Sonnet). Skill = Loop 2 en iyisi","decision":"baseline","note":"88.87; tasarruf %19 → %32, invented 0.4 → 0.05; davranış 0.83 (orijinaller Sonnet'te 0.96)"},
+    {"tag":"loop3-it1","change":"Kapsam etiketi: INPUT (each iteration), STATE (you write), STOP (harness)","decision":"revert","note":"88.55; loop clarity 0.775'te kaldı. Sahiplik etiketleme ikinci kez başarısız"},
+    {"tag":"loop3-it2","change":"Her madde tam talimat (fiil + nesne); çözülmesi gereken kısaltmalar yasak","decision":"keep (best)","note":"89.44; clarity 0.85 → 0.87; holdout -0.02"}
+  ],
+  "findings": [
+    "Skill'in sonucu, onu kullanan modele çok bağlı. Aynı skill Haiku'da %19, Sonnet'te %32 token tasarrufu sağlıyor; uydurma kısıt ise 8 kat azalıyor. Haiku 'BUDGET' baskısıyla ancak kısalabiliyordu, Sonnet kuralları doğrudan uyguluyor.",
+    "Sonnet'te sorun tersine döndü: aşırı sıkıştırma. 'STATE minus METRIC', 'Persuade, PREFER restraint' gibi şifreli parçalar yeni belirsizlik kaynağı oldu. Kural: her madde tam talimat (fiil + nesne).",
+    "Kapsam/sahiplik etiketleri (STATE you write / given, STOP harness) iki ayrı loop'ta, iki modelle, iki kez kazanç sağlamadı. Loop belirsizliğinin kaynağı etiket değil; judge'ın loop vakalarındaki şikâyetleri çoğunlukla kaynaktan miras.",
+    "Davranış probları gürültülü: orijinal c07 promptu bile Sonnet'te %75. 12 prob, 1 puanlık farkları ayırmaya yetmiyor."
+  ],
+  "test_improvements": [
+    "Orijinal promptların davranışı Sonnet ile 2 tekrarla yeniden ölçüldü (0.958); STE-P davranış skoru artık bu referansla kıyaslanıyor.",
+    "Başarısız probları tek tek yeniden koşmak, hataların deterministik değil rastgele olduğunu gösterdi; bu da daha fazla prob gerektiğini işaret ediyor."
+  ],
+  "next": ["Prob sayısını artır (gürültü)", "Holdout neden düştü: h-vakalarına bak", "PREFER NOT ve niteleyici kurallarını tek tek dene", "Skill token maliyetini düşür (1730 token)"],
+  "example_case": "c04"
+}

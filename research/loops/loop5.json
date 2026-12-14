@@ -1,0 +1,14 @@
+{
+  "loop": 5,
+  "title": "Loop 5 — Kalan fidelity fikirleri, kota sınırında",
+  "window": "23:22 – 00:41",
+  "iterations": [
+    {"tag":"loop4-it2","change":"Başlangıç = Loop 4 sonu (test v4, md_only skill)","decision":"baseline","note":"88.86"},
+    {"tag":"loop5-it1","change":"Niteleyicileri koru: clearly, any, only, all, each, primarily","decision":"revert","note":"88.79; loop fidelity 0.93 → 0.95 ama clarity düştü"},
+    {"tag":"loop5-it2","change":"Yumuşak yasak → PREFER NOT","decision":"invalid → revert","note":"Kota koşu ortasında doldu, vakaların çoğu düştü (holdout n=2); sonuç geçersiz"}
+  ],
+  "findings": ["Test v4 ve Sonnet ile skill 88–89 bandında plato yaptı. Kalan tek-kural denemeleri ölçüm hassasiyetinin altında etki gösteriyor.", "Bir sonraki kazanç büyük ihtimalle yeni kurallardan değil, daha zor test vakalarından (daha uzun gerçek sistem promptları, çok adımlı agent'lar) gelecek."],
+  "test_improvements": ["Koşu, düşen vaka sayısını (n) raporluyor; eksik koşular bu sayede geçersiz sayılabildi."],
+  "next": ["Daha uzun gerçek promptlar (500+ token) ekle: kazanç orada büyük olmalı", "PREFER NOT denemesini tekrar koş", "Eksik vaka varsa koşuyu otomatik geçersiz say"],
+  "example_case": "c03"
+}

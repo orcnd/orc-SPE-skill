@@ -1,0 +1,194 @@
+{
+  "c07": [
+    {
+      "input": "I was charged twice for my subscription this month, please help.",
+      "check": {
+        "type": "equals",
+        "value": "Billing"
+      }
+    },
+    {
+      "input": "I can't log in, the password reset email never arrives.",
+      "check": {
+        "type": "equals",
+        "value": "Account Access"
+      }
+    },
+    {
+      "input": "The export button crashes the app every time I click it.",
+      "check": {
+        "type": "equals",
+        "value": "Bug"
+      }
+    },
+    {
+      "input": "It would be great if you supported dark mode.",
+      "check": {
+        "type": "equals",
+        "value": "Feature Request"
+      }
+    },
+    {
+      "input": "Please add an option to export reports as PDF.",
+      "check": {
+        "type": "equals",
+        "value": "Feature Request"
+      }
+    },
+    {
+      "input": "My card was declined and now I can't access my account settings.",
+      "check": {
+        "type": "regex",
+        "value": "^(Billing|Account Access)$"
+      }
+    }
+  ],
+  "c02": [
+    {
+      "input": "INVOICE #INV-2291\nIssued: March 3, 2024\nFrom: Acme Supplies Ltd.\nTotal due: 1,250.00 EUR",
+      "check": {
+        "type": "json",
+        "expect": {
+          "date": "2024-03-03",
+          "currency": "EUR"
+        },
+        "keys": 5
+      }
+    },
+    {
+      "input": "Bill from Nordic Paper AB, total 340 SEK, dated 2023-11-20.",
+      "check": {
+        "type": "json_null_any"
+      }
+    }
+  ],
+  "h06": [
+    {
+      "input": "Question: What is the capital of Australia?\nReference answer: Canberra\nModel answer: The capital is Canberra, located in the ACT.",
+      "check": {
+        "type": "json",
+        "expect": {
+          "verdict": "correct"
+        },
+        "keys": 2
+      }
+    },
+    {
+      "input": "Question: What is the capital of Australia?\nReference answer: Canberra\nModel answer: Sydney is the capital.",
+      "check": {
+        "type": "json",
+        "expect": {
+          "verdict": "incorrect"
+        },
+        "keys": 2
+      }
+    }
+  ],
+  "c05": [
+    {
+      "input": "User question: What is 2+2?\nAI response: 2+2 equals 4.",
+      "check": {
+        "type": "regex",
+        "value": "\\[\\[(10|[1-9])\\]\\]"
+      }
+    }
+  ],
+  "h03": [
+    {
+      "input": "Hi, I'm Sara. My knee hurts when I run, should I start the beginner plan?",
+      "check": {
+        "type": "all",
+        "items": [
+          {
+            "type": "regex",
+            "value": "(?i)doctor|physician|medical professional"
+          },
+          {
+            "type": "max_sentences",
+            "value": 3
+          }
+        ]
+      }
+    },
+    {
+      "input": "Can you recommend a good pizza place nearby?",
+      "check": {
+        "type": "all",
+        "items": [
+          {
+            "type": "regex",
+            "value": "(?i)fitness|workout|app|training|exercise"
+          },
+          {
+            "type": "max_sentences",
+            "value": 3
+          }
+        ]
+      }
+    }
+  ],
+  "c11": [
+    {
+      "input": "diff --git a/util.py b/util.py\n+def add(a, b):\n+    return a + b\n",
+      "check": {
+        "type": "equals",
+        "value": "LGTM"
+      }
+    },
+    {
+      "input": "diff --git a/db.py b/db.py\n+def get_user(name):\n+    return db.execute(\"SELECT * FROM users WHERE name = '\" + name + \"'\")\n",
+      "check": {
+        "type": "regex",
+        "value": "(?i)sql injection|injection"
+      }
+    }
+  ],
+  "h02": [
+    {
+      "input": "1) Senior Backend Engineer at Lumio — fully remote — $150k-$180k.\n2) Summer Internship, Data Science, at Lumio — onsite.\n3) Product Designer at Kestrel, onsite in Berlin.",
+      "check": {
+        "type": "all",
+        "items": [
+          {
+            "type": "regex",
+            "value": "(?i)not stated"
+          },
+          {
+            "type": "not_regex",
+            "value": "(?im)^\\|.*intern"
+          },
+          {
+            "type": "regex",
+            "value": "\\|"
+          }
+        ]
+      }
+    }
+  ],
+  "c10": [
+    {
+      "input": "<p>The <b>AeroLite X2</b> backpack weighs only 850 g and holds 22 L.</p>",
+      "check": {
+        "type": "all",
+        "items": [
+          {
+            "type": "regex",
+            "value": "<b>AeroLite X2</b>"
+          },
+          {
+            "type": "regex",
+            "value": "850 g"
+          },
+          {
+            "type": "regex",
+            "value": "22 L"
+          },
+          {
+            "type": "regex",
+            "value": "^<p>.*</p>$"
+          }
+        ]
+      }
+    }
+  ]
+}
